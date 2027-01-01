@@ -1,0 +1,38 @@
+# MITC Debug (modid: mitc_debug, 简称 mitcd) — NeoForge 1.21.1
+# 面向 AI 的调试模组：只读导出 mitc 及其联动模组的完整状态（JSON）。
+
+modLoader="javafml"
+loaderVersion="${loader_version_range}"
+license="${mod_license}"
+
+[[mods]]
+modId="${mod_id}"
+version="${mod_version}"
+displayName="${mod_name}"
+authors="MITC"
+description='''
+Minecraft Is Too Cold 调试模组（mitcd）：面向 AI 的只读调试信息导出，全部输出为 JSON。
+提供 /mitcd dump（写 mitcd/*.json 完整快照）、/mitcd state|instances|config|world|players|climate|history|log|mods 等分段查询，
+并在服务器启动、每日推进与固定间隔写入自动快照/历史样本。不提供任何改变游戏状态的写操作。
+'''
+
+[[dependencies.${mod_id}]]
+    modId="neoforge"
+    type="required"
+    versionRange="[${neo_version},)"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.${mod_id}]]
+    modId="minecraft"
+    type="required"
+    versionRange="${minecraft_version_range}"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.${mod_id}]]
+    modId="mitc"
+    type="required"
+    versionRange="[0.10.0,)"
+    ordering="AFTER"
+    side="BOTH"

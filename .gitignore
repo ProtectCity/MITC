@@ -8,6 +8,7 @@ build/
 out/
 # 本地编译期第三方依赖
 mitc/libs/*.jar
+mitcd/libs/*.jar
 # 运行与日志
 run/
 logs/

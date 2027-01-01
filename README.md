@@ -5,6 +5,7 @@
 - 整合包：Minecraft 1.21.1 / NeoForge 21.1.268
 - 核心模组：`mitc` —— 服务端时间轴与结算、温度/气候层、行星发动机与 CC 控制接口、端口方块等
 - 兼容修复：`mitcc`（MITC Compat）—— MCEF API 替代实现与冲突模组调和
+- 调试模组：`mitcd`（`mitc_debug`）—— 面向 AI 的只读调试信息导出（全部 JSON，写 `mitcd/*.json` 与 `/mitcd` 命令）
 - 目标与设计见 [`docs/核心玩法设计与开发计划.md`](docs/核心玩法设计与开发计划.md)
 
 ## 目录
@@ -15,6 +16,7 @@ README.md    本文件
 docs/        设计文档与开发计划
 mitc/        核心玩法模组（NeoForge / Gradle 工程，源码）
 mitcc/       兼容修复模组（资源、补丁与构建脚本）
+mitcd/       调试模组 mitc_debug（称为 mitcd；面向 AI 的只读 JSON 调试导出）
 pack/        整合包自维护覆盖层（KubeJS 数据补丁、config 覆盖等）
 ```
 
@@ -32,6 +34,20 @@ cd mitc
 ```
 
 产物：`mitc/build/libs/mitc-<version>.jar`。若网络无法直连 Mojang / NeoForge 官方源，可保留 `gradle/mojang-mirror.gradle` 镜像脚本；能直连时移除 `build.gradle` 中对应的 `apply from` 行即可。
+
+## 调试模组 mitcd（mitc_debug）
+
+构建：把 mitc 构建产物放到 `mitcd/libs/mitc-<version>.jar` 并同步 `build.gradle` 中的文件名，然后 `cd mitcd && ./gradlew build`。
+
+游戏内（权限等级 2）命令，输出均为单行 JSON：
+
+| 命令 | 作用 |
+|---|---|
+| `/mitcd dump [label]` | 写完整快照到 `<gameDir>/mitcd/latest.json` 与 `mitcd/dump-<label\|时间戳>.json` |
+| `/mitcd state` / `instances` / `world` / `players` / `climate` / `config` / `mods` / `meta` / `history` / `log` | 对应分段的 JSON |
+| `/mitcd log [lines]` | 最近 N 条含 MITC/mitcd 的日志（默认 200，最大 400） |
+
+自动写入：服务器启动写 `boot.json` + `latest.json`；每跨结算日追加 `days.jsonl` 并刷新 `latest.json`；每 100 tick 记录一条内存样本（环形 720 条），随快照的 `history` 段输出。
 
 ## 说明
 
