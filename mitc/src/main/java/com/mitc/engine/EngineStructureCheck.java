@@ -93,24 +93,61 @@ public final class EngineStructureCheck {
     private static final Block INDUSTRIAL_IRON = BuiltInRegistries.BLOCK
             .getOptional(ResourceLocation.fromNamespaceAndPath("create", "industrial_iron_block")).orElse(null);
 
-    /** 控制器位置是否满足 T1 结构模板。区块未加载时返回 {@code null}（本轮跳过校验，保持原状态）。 */
-    public static Boolean matchesT1(ServerLevel level, BlockPos controllerPos) {
-        BlockPos origin = controllerPos.offset(-T1_CTRL_DX, -T1_CTRL_DY, -T1_CTRL_DZ);
-        // 跨区块安全：模板覆盖的区块未全部加载时不作判断
-        int x0 = origin.getX() >> 4, x1 = (origin.getX() + T1_SIZE - 1) >> 4;
-        int z0 = origin.getZ() >> 4, z1 = (origin.getZ() + T1_SIZE - 1) >> 4;
-        for (int cx = x0; cx <= x1; cx++) {
-            for (int cz = z0; cz <= z1; cz++) {
-                if (!level.hasChunk(cx, cz)) {
-                    return null;
-                }
-            }
+    /** 一个等级的结构模板：tier 等级 + 控制器在模板内的相对偏移 + 字符模板（自下而上各层）。 */
+    public record Template(int tier, int ctrlDx, int ctrlDy, int ctrlDz, String[][] layers) {
+        int size() {
+            return layers[0].length;
         }
+    }
+
+    /**
+     * 已登记的等级模板。边长规则：T1 7 / T2 9 / T3 11 / T4 13 / T5 15（高度 = 边长，立方体）。
+     * 目前只有玩家在存档里搭好并导出的 T1 模板；T2–T5 待玩家搭好后用 {@code tools/save_blocks.py}
+     * 同样方式导出，再在此表追加 {@code new Template(2, ..., sizes)} 即可，控制器会自动识别等级。
+     */
+    private static final java.util.List<Template> TEMPLATES = java.util.List.of(
+            new Template(1, T1_CTRL_DX, T1_CTRL_DY, T1_CTRL_DZ, T1)
+    );
+
+    /** 兼容旧调用：是否满足 T1 模板（未加载返回 null）。 */
+    public static Boolean matchesT1(ServerLevel level, BlockPos controllerPos) {
+        int t = matchTier(level, controllerPos);
+        return t < 0 ? null : (t == 1);
+    }
+
+    /**
+     * 按模板表匹配控制器所在结构。
+     *
+     * @return 匹配到的等级（1..5）；{@code 0} = 不匹配任何模板；
+     *         {@code -1} = 有模板覆盖的区块未加载（本轮跳过校验，保持原状态）
+     */
+    public static int matchTier(ServerLevel level, BlockPos controllerPos) {
         BlockState ctrl = level.getBlockState(controllerPos);
         if (!(ctrl.getBlock() instanceof EngineControllerBlock)) {
-            return false;
+            return 0;
         }
-        return matches(level, origin, T1);
+        for (Template t : TEMPLATES) {
+            BlockPos origin = controllerPos.offset(-t.ctrlDx(), -t.ctrlDy(), -t.ctrlDz());
+            int size = t.size();
+            int x0 = origin.getX() >> 4, x1 = (origin.getX() + size - 1) >> 4;
+            int z0 = origin.getZ() >> 4, z1 = (origin.getZ() + size - 1) >> 4;
+            boolean loaded = true;
+            for (int cx = x0; cx <= x1 && loaded; cx++) {
+                for (int cz = z0; cz <= z1; cz++) {
+                    if (!level.hasChunk(cx, cz)) {
+                        loaded = false;
+                        break;
+                    }
+                }
+            }
+            if (!loaded) {
+                return -1;
+            }
+            if (matches(level, origin, t.layers())) {
+                return t.tier();
+            }
+        }
+        return 0;
     }
 
     private static boolean matches(ServerLevel level, BlockPos origin, String[][] layers) {

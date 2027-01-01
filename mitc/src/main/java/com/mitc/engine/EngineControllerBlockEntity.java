@@ -151,13 +151,21 @@ public class EngineControllerBlockEntity extends BlockEntity {
             status = STATUS_UNREGISTERED;
         }
 
-        // 结构校验（T1 模板，见 EngineStructureCheck；io 位可换 i/o 口或工业铁块；推进器任意合并状态均算）
-        Boolean validOrNull = EngineStructureCheck.matchesT1(serverLevel, worldPosition);
-        if (validOrNull == null) {
+        // 结构校验（按模板表：边长 7/9/11/13/15，高度=边长；io 位可换 i/o 口或工业铁块；推进器任意合并状态均算）
+        int tier = EngineStructureCheck.matchTier(serverLevel, worldPosition);
+        if (tier < 0) {
             // 模板跨区块且相邻区块尚未加载：本轮跳过，保持现有状态
             return;
         }
-        boolean valid = validOrNull;
+        boolean valid = tier > 0;
+
+        // 结构等级变化（如日后扩建成更高等级）：按新等级重建实例
+        if (inst != null && valid && inst.tier != tier) {
+            state.removeInstance(inst.id);
+            inst = null;
+            status = STATUS_UNREGISTERED;
+            state.setDirty();
+        }
 
         if (inst == null) {
             if (!valid) {
@@ -168,7 +176,7 @@ public class EngineControllerBlockEntity extends BlockEntity {
                 }
                 return;
             }
-            inst = state.addInstance(1, serverLevel.dimension(), worldPosition);
+            inst = state.addInstance(tier, serverLevel.dimension(), worldPosition);
             inst.online = true;
             EngineControl.clearSession(state, inst, "structure formed");
             instanceId = inst.id;
@@ -176,8 +184,8 @@ public class EngineControllerBlockEntity extends BlockEntity {
             setFormed(serverLevel, true);
             state.setDirty();
             broadcast(serverLevel, String.format(
-                    "§b[MITC]§r 行星发动机结构校验通过（T1），已登记（实例 #%d）；当前未受控，接入 CC 程序并握手后才计入在线（受控后 speed_stable +%.1f，drive +%.1f）",
-                    inst.id, MitcConfig.TIER_STABLE[0].get(), MitcConfig.TIER_DRIVE[0].get()));
+                    "§b[MITC]§r 行星发动机结构校验通过（T%d），已登记（实例 #%d）；当前未受控，接入 CC 程序并握手后才计入在线（受控后 speed_stable +%.1f，drive +%.1f）",
+                    tier, inst.id, tierValue(MitcConfig.TIER_STABLE, tier), tierValue(MitcConfig.TIER_DRIVE, tier)));
             return;
         }
 
@@ -211,6 +219,10 @@ public class EngineControllerBlockEntity extends BlockEntity {
             broadcast(serverLevel, "§b[MITC]§r 行星发动机结构恢复完整，重新登记（实例 #" + inst.id
                     + "，T1）；尚无控制会话，需 CC 程序握手后才计入在线");
         }
+    }
+
+    private static double tierValue(net.neoforged.neoforge.common.ModConfigSpec.DoubleValue[] arr, int tier) {
+        return tier >= 1 && tier <= arr.length ? arr[tier - 1].get() : 0.0;
     }
 
     // ------------------------------------------------------------------ events
@@ -267,8 +279,8 @@ public class EngineControllerBlockEntity extends BlockEntity {
         }
         sp.sendSystemMessage(Component.literal(sb.toString()));
         if (inst.isActive()) {
-            sp.sendSystemMessage(Component.literal(String.format("  本机贡献：stable +%.1f，drive +%.1f（引擎结构由玩家自行搭建，mitc 不校验布局）",
-                    MitcConfig.TIER_STABLE[inst.tier - 1].get(), MitcConfig.TIER_DRIVE[inst.tier - 1].get())));
+            sp.sendSystemMessage(Component.literal(String.format("  本机贡献：stable +%.1f，drive +%.1f（按当前等级结构模板校验通过）",
+                    tierValue(MitcConfig.TIER_STABLE, inst.tier), tierValue(MitcConfig.TIER_DRIVE, inst.tier))));
         }
         sp.sendSystemMessage(Component.literal("  当前全网在线输出：" + MitcSim.engineStable(state) + " stable / " + MitcSim.engineDrive(state) + " drive"));
     }
