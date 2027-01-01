@@ -94,22 +94,10 @@ public final class MitcSim {
         int flashDay = MitcConfig.FLASH_DAY.get();
         int deadline = MitcConfig.DEADLINE_DAY.get();
 
-        // 1) 氦闪结算
-        if (day == flashDay && s.getPhase() == Phase.ESCAPE) {
-            double threshold = MitcConfig.M_SURVIVE.get();
-            if (s.getMove() >= threshold) {
-                s.setSurvivedFlash(true);
-                s.setPhase(Phase.WANDER);
-                Mitc.LOGGER.info("[MITC] day {}: flash survived, move={} >= M_survive={}",
-                        day, fmt(s.getMove()), fmt(threshold));
-            } else {
-                s.setSurvivedFlash(false);
-                s.setPhase(Phase.FAILED);
-                s.setFailReason(String.format("氦闪失败：第 %d 日 move=%.1f < M_survive=%.1f",
-                        day, s.getMove(), threshold));
-                Mitc.LOGGER.warn("[MITC] day {}: flash FAILED, move={} < M_survive={}",
-                        day, fmt(s.getMove()), fmt(threshold));
-            }
+        // 1) 氦闪判定：第 flash_day 日结算时确定幸存/失败结果（只记录，不改阶段）；
+        //    阶段切换（ESCAPE -> WANDER / FAILED）与演出由 FlashDirector 在当天正午执行（设计 2.2 / 计划 B3）
+        if (s.getPhase() == Phase.ESCAPE && day >= flashDay && !s.isFlashDecided()) {
+            FlashDirector.decide(s, day);
         }
 
         // 2) 流浪期：过载机爆炸（暂以台账移除代替，后续接入 Mek 裂变堆爆炸）+ 抵达判定

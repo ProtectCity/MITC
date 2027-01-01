@@ -28,6 +28,12 @@ public final class MitcConfig {
     public static final ModConfigSpec.IntValue EXPLOSION_FIRST_DAY;
     public static final ModConfigSpec.IntValue EXPLOSION_MAX_DELAY;
 
+    // ---- 氦闪演出（设计 2.2 / 计划 B3+B4，单位 tick）----
+    public static final ModConfigSpec.IntValue FLASH_GROW_TICKS;
+    public static final ModConfigSpec.IntValue FLASH_PEAK_TICKS;
+    public static final ModConfigSpec.IntValue FLASH_SHRINK_TICKS;
+    public static final ModConfigSpec.IntValue FLASH_WHITE_TICKS;
+
     // ---- 温度 ----
     public static final ModConfigSpec.DoubleValue T_BASE;
     public static final ModConfigSpec.DoubleValue STAGE_D1;
@@ -96,6 +102,18 @@ public final class MitcConfig {
         EXPLOSION_FIRST_DAY = BUILDER.defineInRange("explosion_first_day", 100, 2, 1000000);
         EXPLOSION_MAX_DELAY = BUILDER.comment("overloaded engines explode on a random day in [explosion_first_day, + this delay]")
                 .defineInRange("explosion_max_delay", 3, 0, 30);
+        BUILDER.pop();
+
+        BUILDER.comment("helium flash show timeline in ticks (design 2.2; the server drives the stage machine, clients render the stage packets)")
+                .push("flash");
+        FLASH_GROW_TICKS = BUILDER.comment("GROWING: the sun grows larger and larger before the peak (default 240 = 12s)")
+                .defineInRange("grow_ticks", 240, 1, 72000);
+        FLASH_PEAK_TICKS = BUILDER.comment("PEAK: peak flash moment before the branch")
+                .defineInRange("peak_ticks", 20, 1, 72000);
+        FLASH_SHRINK_TICKS = BUILDER.comment("SHRINK (survived branch, move >= m_survive): the sun collapses and ejects corona matter")
+                .defineInRange("shrink_ticks", 60, 1, 72000);
+        FLASH_WHITE_TICKS = BUILDER.comment("WHITE_OUT (failed branch, move < m_survive): full-screen whiteout and fade before FAILED")
+                .defineInRange("whiteout_ticks", 120, 1, 72000);
         BUILDER.pop();
 
         BUILDER.comment("piecewise temperature in Celsius; continuity verified by numeric prototype").push("temperature");

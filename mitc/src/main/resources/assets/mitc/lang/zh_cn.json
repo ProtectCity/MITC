@@ -3,5 +3,7 @@
   "block.mitc.engine_controller": "行星发动机控制器",
   "block.mitc.engine_input_port": "行星发动机输入口",
   "block.mitc.engine_output_port": "行星发动机输出口",
-  "block.mitc.engine_io_port": "行星发动机输入/输出口"
+  "block.mitc.engine_io_port": "行星发动机输入/输出口",
+  "message.mitc.flash.fail.title": "氦闪吞没了世界",
+  "message.mitc.flash.fail.subtitle": "行星发动机推力不足，未能逃离太阳"
 }

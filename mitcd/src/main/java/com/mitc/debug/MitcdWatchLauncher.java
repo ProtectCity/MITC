@@ -36,6 +36,9 @@ final class MitcdWatchLauncher {
                 Mitcd.LOGGER.warn("[mitcd] watcher not started: no java executable found");
                 return;
             }
+            // 捕获伴生进程的 stdout/stderr 便于排查（参考 Crash Assistant 的 app 输出日志）
+            Path outDir = gameDir.resolve("mitcd").resolve("launch");
+            Files.createDirectories(outDir);
             ProcessBuilder pb = new ProcessBuilder(
                     javaExe.toString(),
                     "-Xms16m", "-Xmx128m",
@@ -47,8 +50,13 @@ final class MitcdWatchLauncher {
                     "--stall-seconds", "60",
                     "--duration-seconds", "0",
                     "--exit-after-exit-seconds", Long.toString(EXIT_AFTER_EXIT_SECONDS));
-            pb.redirectOutput(ProcessBuilder.Redirect.DISCARD);
-            pb.redirectError(ProcessBuilder.Redirect.DISCARD);
+            pb.redirectOutput(ProcessBuilder.Redirect.appendTo(outDir.resolve("watch-spawn.out").toFile()));
+            pb.redirectError(ProcessBuilder.Redirect.appendTo(outDir.resolve("watch-spawn.err").toFile()));
+            try {
+                pb.redirectInput(ProcessBuilder.Redirect.from(new File("NUL")));
+            } catch (Throwable ignored) {
+                // 非 Windows 或 NUL 不可用：忽略，退回默认 stdin
+            }
             pb.directory(gameDir.toFile());
             Process p = pb.start();
             Mitcd.LOGGER.info("[mitcd] watcher process spawned: pid={} jar={} gameDir={}",
@@ -88,13 +96,14 @@ final class MitcdWatchLauncher {
         String home = System.getProperty("java.home");
         if (home != null && !home.isBlank()) {
             File bin = new File(home, "bin");
-            File javaw = new File(bin, "javaw.exe");
-            if (javaw.isFile()) {
-                return javaw.toPath();
-            }
+            // 优先 java.exe：标准输出/错误可被重定向捕获（javaw 无控制台句柄）；两者均已重定向，不会弹窗
             File java = new File(bin, "java.exe");
             if (java.isFile()) {
                 return java.toPath();
+            }
+            File javaw = new File(bin, "javaw.exe");
+            if (javaw.isFile()) {
+                return javaw.toPath();
             }
             File javaUnix = new File(bin, "java");
             if (javaUnix.isFile()) {

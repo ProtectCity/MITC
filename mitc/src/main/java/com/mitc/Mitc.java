@@ -35,6 +35,8 @@ public class Mitc {
         NeoForge.EVENT_BUS.addListener(MitcEvents::onServerTick);
         NeoForge.EVENT_BUS.addListener(MitcEvents::onServerStarted);
         NeoForge.EVENT_BUS.addListener(MitcEvents::onRegisterCommands);
+        NeoForge.EVENT_BUS.addListener(MitcEvents::onPlayerLoggedIn);
+        com.mitc.net.MitcNetwork.init(modEventBus);
         MitcBlocks.register(modEventBus);
         if (net.neoforged.fml.ModList.get().isLoaded("computercraft")) {
             com.mitc.compat.cc.EngineCcIntegration.init(modEventBus);

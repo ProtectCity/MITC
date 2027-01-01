@@ -53,7 +53,7 @@ import java.util.stream.Stream;
  * </pre>
  */
 public final class MitcdWatch {
-    public static final String VERSION = "0.2.1";
+    public static final String VERSION = "0.2.2";
     private static final DateTimeFormatter TS = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss.SSS");
     private static final Charset GBK = Charset.forName("GBK");
 

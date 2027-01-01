@@ -3,7 +3,7 @@
 《MinecraftIsTooCold》整合包的核心玩法模组与自维护内容仓库。
 
 - 整合包：Minecraft 1.21.1 / NeoForge 21.1.268
-- 核心模组：`mitc` —— 服务端时间轴与结算、温度/气候层、行星发动机与 CC 控制接口、端口方块等
+- 核心模组：`mitc` —— 服务端时间轴与结算、氦闪演出（服务端状态机 + 客户端全屏叠加与音效）、温度/气候层、行星发动机与 CC 控制接口、端口方块等
 - 兼容修复：`mitcc`（MITC Compat）—— MCEF API 替代实现与冲突模组调和
 - 调试模组：`mitcd`（`mitc_debug`）—— 面向 AI 的只读调试信息导出（全部 JSON，写 `mitcd/*.json` 与 `/mitcd` 命令）
 - 目标与设计见 [`docs/核心玩法设计与开发计划.md`](docs/核心玩法设计与开发计划.md)
@@ -54,7 +54,7 @@ cd mitc
 游戏加载阶段 mitc_debug 模组本身可能还没开始构造，因此 watcher 作为**独立 java 进程**运行，但不再需要单独的脚本/部署目录：
 
 - watcher 源码（`mitcd/watch/src/com/mitc/debug/watch/MitcdWatch.java`）通过 `sourceSets.main.java.srcDir 'watch/src'` 一起打进 `mitc_debug` 模组 jar；
-- `mitc_debug` 模组构造时（`MitcdWatchLauncher`）用 `javaw -cp mods/mitc_debug-<ver>.jar com.mitc.debug.watch.MitcdWatch --gameDir <gameDir>` 拉起伴生进程（`-Xmx128m`、无窗口、输出丢弃；自带 `watch.lock` 单实例锁；游戏退出后写完整报告并 30 秒后自行结束）；
+- `mitc_debug` 模组构造时（`MitcdWatchLauncher`）用 `java -cp mods/mitc_debug-<ver>.jar com.mitc.debug.watch.MitcdWatch --gameDir <gameDir>` 拉起伴生进程（`-Xms16m -Xmx128m`；stdout/stderr 追加写入 `<gameDir>/mitcd/launch/watch-spawn.out|err` 便于排查；自带 `watch.lock` 单实例锁；游戏退出后写完整报告并 30 秒后自行结束）；
 - 伴生进程启动即从头解析 `logs/latest.log`，把模组加载之前已发生的阶段（ModLauncher/扫描模组/依赖解析/Mixin/Datafixer…）补全进会话，然后实时跟进到标题界面/进入世界/退出；进度同时参考 `logs/debug.log` 的更新时间，避免资源重载期间误报卡顿；
 - 输出目录 `<gameDir>/mitcd/launch/`：
   - `status.json`：每秒原子覆盖的完整 JSON（verdict 九态：WAITING_FOR_GAME / LAUNCHING / LOADING / STALLED / BROKEN_MOD_STATE / AT_TITLE / IN_WORLD / EXITED_AFTER_TITLE / EXITED_EARLY / EXITED_BROKEN；9 阶段首次到达时间；progress；markers；issues；game_process 的 pid/主类/-Xmx/-Xms/CPU/内存；tail、`[MITC]` 行、mods jar 名单）；

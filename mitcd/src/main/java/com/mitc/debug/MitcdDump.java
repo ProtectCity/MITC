@@ -161,6 +161,12 @@ public final class MitcdDump {
         o.addProperty("drive", s.getDrive());
         o.addProperty("supply", s.getSupply());
         o.addProperty("survived_flash", s.isSurvivedFlash());
+        o.addProperty("flash_event", s.getFlashEvent().name());
+        o.addProperty("flash_event_id", s.getFlashEvent().id);
+        o.addProperty("flash_decided", s.isFlashDecided());
+        o.addProperty("flash_start_game_time", s.getFlashStartGameTime());
+        o.addProperty("flash_elapsed_ticks",
+                s.getFlashEvent().isPlaying() ? Math.max(0L, gameTime - s.getFlashStartGameTime()) : 0L);
         o.addProperty("overload_used", s.isOverloadUsed());
         o.addProperty("arrival_day", s.getArrivalDay());
         o.addProperty("arrival_clock_applied", s.isArrivalClockApplied());

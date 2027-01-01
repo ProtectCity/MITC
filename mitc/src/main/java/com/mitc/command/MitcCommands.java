@@ -2,6 +2,8 @@ package com.mitc.command;
 
 import com.mitc.Mitc;
 import com.mitc.config.MitcConfig;
+import com.mitc.core.FlashDirector;
+import com.mitc.core.FlashEvent;
 import com.mitc.core.MitcEvents;
 import com.mitc.core.MitcSim;
 import com.mitc.core.MitcState;
@@ -73,6 +75,12 @@ public final class MitcCommands {
                         .then(Commands.literal("speed")
                                 .then(Commands.argument("value", DoubleArgumentType.doubleArg(0.0))
                                         .executes(ctx -> setValue(ctx.getSource(), false, DoubleArgumentType.getDouble(ctx, "value"))))))
+                .then(Commands.literal("flash")
+                        .then(Commands.literal("status").executes(ctx -> flashStatus(ctx.getSource())))
+                        .then(Commands.literal("start")
+                                .then(Commands.literal("survive").executes(ctx -> flashStart(ctx.getSource(), true)))
+                                .then(Commands.literal("fail").executes(ctx -> flashStart(ctx.getSource(), false))))
+                        .then(Commands.literal("skip").executes(ctx -> flashSkip(ctx.getSource()))))
                 .then(Commands.literal("reset").executes(ctx -> reset(ctx.getSource()))));
     }
 
@@ -288,6 +296,47 @@ public final class MitcCommands {
         return reply(src, String.format("§6[MITC]§r 已设 %s=%.1f（调试用）", move ? "move" : "speed", value));
     }
 
+    private static int flashStatus(CommandSourceStack src) {
+        MitcState s = state(src);
+        ServerLevel ow = src.getServer().overworld();
+        long elapsed = ow == null ? 0L : Math.max(0L, ow.getGameTime() - s.getFlashStartGameTime());
+        String decided = s.isFlashDecided() ? (s.isSurvivedFlash() ? "幸存" : "失败") : "未判定";
+        return reply(src, String.format(
+                "§6[MITC]§r 氦闪演出：%s（event=%s，结果=%s，已过=%dt） 时长 grow=%dt peak=%dt shrink=%dt whiteout=%dt"
+                        + "（/mitc flash start survive|fail 强制开演，/mitc flash skip 跳过演出）",
+                FlashDirector.stageName(s.getFlashEvent()), s.getFlashEvent().key, decided, elapsed,
+                MitcConfig.FLASH_GROW_TICKS.get(), MitcConfig.FLASH_PEAK_TICKS.get(),
+                MitcConfig.FLASH_SHRINK_TICKS.get(), MitcConfig.FLASH_WHITE_TICKS.get()));
+    }
+
+    private static int flashStart(CommandSourceStack src, boolean survive) {
+        MitcState s = state(src);
+        if (s.getPhase() == Phase.ARRIVED) {
+            return reply(src, "§c[MITC]§r 已抵达阶段不再播放氦闪演出（先 /mitc reset）。");
+        }
+        if (s.getFlashEvent().isPlaying()) {
+            return reply(src, "§c[MITC]§r 氦闪演出正在进行中（当前 " + FlashDirector.stageName(s.getFlashEvent()) + "）。");
+        }
+        FlashDirector.begin(src.getServer(), s, survive);
+        return reply(src, "§6[MITC]§r 氦闪演出已强制开始：" + (survive
+                ? "幸存分支（太阳渐大 → 峰值 → 急缩抛射 → 流浪期/永夜）"
+                : "失败分支（太阳渐大 → 峰值 → 白屏 → FAILED）"));
+    }
+
+    private static int flashSkip(CommandSourceStack src) {
+        MitcState s = state(src);
+        FlashEvent ev = s.getFlashEvent();
+        if (ev == FlashEvent.DONE) {
+            return reply(src, "§c[MITC]§r 当前没有进行中的氦闪演出（已结束）。");
+        }
+        if (ev == FlashEvent.IDLE && !s.isFlashDecided()) {
+            FlashDirector.decide(s, s.getDay());
+        }
+        FlashDirector.finish(src.getServer(), s);
+        return reply(src, "§6[MITC]§r 氦闪演出已跳过：结果="
+                + (s.isSurvivedFlash() ? "幸存 → 流浪期" : "失败 → FAILED"));
+    }
+
     private static int reset(CommandSourceStack src) {
         MitcState s = state(src);
         MinecraftServer server = src.getServer();
@@ -302,6 +351,9 @@ public final class MitcCommands {
         s.setSupply(1.0);
         s.setPhase(Phase.ESCAPE);
         s.setSurvivedFlash(false);
+        s.setFlashEvent(FlashEvent.IDLE);
+        s.setFlashStartGameTime(0L);
+        s.setFlashDecided(false);
         s.setOverloadUsed(false);
         s.setArrivalDay(-1);
         s.setArrivalClockApplied(false);

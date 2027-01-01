@@ -3,7 +3,9 @@ package com.mitc.core;
 import com.mitc.command.MitcCommands;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.server.ServerStartedEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
@@ -59,7 +61,16 @@ public final class MitcEvents {
             state.setDirty();
         }
 
+        // 氦闪演出状态机：第 flash_day 日正午触发；演出结束后才切阶段（WANDER / FAILED）
+        FlashDirector.tick(server, state);
         applyWorldClock(overworld, state);
+    }
+
+    /** 玩家登录：若氦闪演出正在进行，补发当前阶段（中途加入者也能看到剩余演出）。 */
+    public static void onPlayerLoggedIn(PlayerEvent.PlayerLoggedInEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) {
+            FlashDirector.syncTo(player, getState(player.server));
+        }
     }
 
     /**

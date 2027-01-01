@@ -37,6 +37,10 @@ public class MitcState extends SavedData {
     private Phase phase = Phase.ESCAPE;
     private boolean survivedFlash;
     private boolean overloadUsed;
+    /** 氦闪演出状态机（B3）：阶段、起点 gameTime、是否已判定结果。 */
+    private FlashEvent flashEvent = FlashEvent.IDLE;
+    private long flashStartGameTime;
+    private boolean flashDecided;
     /** 调试台账（/mitc engine add 等命令操作；正式来源是 {@link #instances}）。 */
     private final int[] engines = new int[TIERS];
     private final int[] overloaded = new int[TIERS];
@@ -69,6 +73,9 @@ public class MitcState extends SavedData {
         s.phase = Phase.byId(tag.getInt("phase"));
         s.survivedFlash = tag.getBoolean("survived_flash");
         s.overloadUsed = tag.getBoolean("overload_used");
+        s.flashEvent = FlashEvent.byId(tag.getInt("flash_event"));
+        s.flashStartGameTime = tag.getLong("flash_start_game_time");
+        s.flashDecided = tag.getBoolean("flash_decided");
         int[] e = tag.getIntArray("engines");
         int[] o = tag.getIntArray("overloaded");
         int[] x = tag.getIntArray("explosion_day");
@@ -103,6 +110,9 @@ public class MitcState extends SavedData {
         tag.putInt("phase", phase.id);
         tag.putBoolean("survived_flash", survivedFlash);
         tag.putBoolean("overload_used", overloadUsed);
+        tag.putInt("flash_event", flashEvent.id);
+        tag.putLong("flash_start_game_time", flashStartGameTime);
+        tag.putBoolean("flash_decided", flashDecided);
         tag.putIntArray("engines", engines.clone());
         tag.putIntArray("overloaded", overloaded.clone());
         tag.putIntArray("explosion_day", explosionDay.clone());
@@ -207,6 +217,30 @@ public class MitcState extends SavedData {
 
     public void setOverloadUsed(boolean overloadUsed) {
         this.overloadUsed = overloadUsed;
+    }
+
+    public FlashEvent getFlashEvent() {
+        return flashEvent;
+    }
+
+    public void setFlashEvent(FlashEvent flashEvent) {
+        this.flashEvent = flashEvent == null ? FlashEvent.IDLE : flashEvent;
+    }
+
+    public long getFlashStartGameTime() {
+        return flashStartGameTime;
+    }
+
+    public void setFlashStartGameTime(long flashStartGameTime) {
+        this.flashStartGameTime = flashStartGameTime;
+    }
+
+    public boolean isFlashDecided() {
+        return flashDecided;
+    }
+
+    public void setFlashDecided(boolean flashDecided) {
+        this.flashDecided = flashDecided;
     }
 
     public int getEngine(int tierIndex) {
