@@ -119,8 +119,6 @@ public final class MitcConfig {
                 .defineInRange("cold_descent_days", 10, 1, 100);
         BUILDER.pop();
 
-        BUILDER.pop();
-
         BUILDER.comment("control session lease for CC-driven engines (design 3.4.1)")
                 .push("control");
         ENGINE_LEASE_TICKS = BUILDER.comment("ticks a heartbeat stays valid while engine and computer chunks are loaded; beyond this the engine goes FAULT")
