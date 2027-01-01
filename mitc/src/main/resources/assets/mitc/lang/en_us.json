@@ -5,5 +5,6 @@
   "block.mitc.engine_output_port": "Planetary Engine Output Port",
   "block.mitc.engine_io_port": "Planetary Engine I/O Port",
   "message.mitc.flash.fail.title": "The Helium Flash Consumed the World",
-  "message.mitc.flash.fail.subtitle": "The planetary engines fell short — there was no escape"
+  "message.mitc.flash.fail.subtitle": "The planetary engines fell short — there was no escape",
+  "block.mitc.engine_thruster": "Planetary Engine Thruster"
 }

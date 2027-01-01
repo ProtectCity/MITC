@@ -151,22 +151,53 @@ public class EngineControllerBlockEntity extends BlockEntity {
             status = STATUS_UNREGISTERED;
         }
 
-        // 放置即登记（无结构校验、无组装倒计时）
+        // 结构校验（T1 模板，见 EngineStructureCheck；io 位可换 i/o 口或工业铁块；推进器任意合并状态均算）
+        Boolean validOrNull = EngineStructureCheck.matchesT1(serverLevel, worldPosition);
+        if (validOrNull == null) {
+            // 模板跨区块且相邻区块尚未加载：本轮跳过，保持现有状态
+            return;
+        }
+        boolean valid = validOrNull;
+
         if (inst == null) {
+            if (!valid) {
+                if (status != STATUS_UNREGISTERED) {
+                    status = STATUS_UNREGISTERED;
+                    setFormed(serverLevel, false);
+                    setChanged();
+                }
+                return;
+            }
             inst = state.addInstance(1, serverLevel.dimension(), worldPosition);
             inst.online = true;
-            EngineControl.clearSession(state, inst, "controller placed");
+            EngineControl.clearSession(state, inst, "structure formed");
             instanceId = inst.id;
             status = STATUS_FORMED;
             setFormed(serverLevel, true);
             state.setDirty();
             broadcast(serverLevel, String.format(
-                    "§b[MITC]§r 行星发动机控制器已登记（实例 #%d，T1）；当前未受控，接入 CC 程序并握手后才计入在线（受控后 speed_stable +%.1f，drive +%.1f）",
+                    "§b[MITC]§r 行星发动机结构校验通过（T1），已登记（实例 #%d）；当前未受控，接入 CC 程序并握手后才计入在线（受控后 speed_stable +%.1f，drive +%.1f）",
                     inst.id, MitcConfig.TIER_STABLE[0].get(), MitcConfig.TIER_DRIVE[0].get()));
             return;
         }
 
-        // 读档 / 同位置重放：恢复关联，重新视为结构完整
+        if (!valid) {
+            if (inst.online) {
+                inst.online = false;
+                EngineControl.clearSession(state, inst, "structure broken");
+                state.setDirty();
+                broadcast(serverLevel, "§c[MITC]§r 行星发动机结构不完整（缺块或被改动），引擎已离线（实例 #"
+                        + inst.id + "）；恢复结构后自动重新登记");
+            }
+            if (status != STATUS_UNREGISTERED) {
+                status = STATUS_UNREGISTERED;
+                setFormed(serverLevel, false);
+                setChanged();
+            }
+            return;
+        }
+
+        // 结构有效：读档 / 同位置重放 / 结构恢复
         if (status != STATUS_FORMED || instanceId != inst.id) {
             status = STATUS_FORMED;
             instanceId = inst.id;
@@ -175,9 +206,9 @@ public class EngineControllerBlockEntity extends BlockEntity {
         }
         if (!inst.online) {
             inst.online = true;
-            EngineControl.clearSession(state, inst, "controller restored");
+            EngineControl.clearSession(state, inst, "structure restored");
             state.setDirty();
-            broadcast(serverLevel, "§b[MITC]§r 行星发动机控制器重新登记（实例 #" + inst.id
+            broadcast(serverLevel, "§b[MITC]§r 行星发动机结构恢复完整，重新登记（实例 #" + inst.id
                     + "，T1）；尚无控制会话，需 CC 程序握手后才计入在线");
         }
     }
@@ -213,7 +244,7 @@ public class EngineControllerBlockEntity extends BlockEntity {
                 + worldPosition.getX() + ", " + worldPosition.getY() + ", " + worldPosition.getZ()));
         EngineInstance inst = state.findInstance(serverLevel.dimension(), worldPosition);
         if (inst == null) {
-            sp.sendSystemMessage(Component.literal(" 状态：§7尚未登记（放下后稍等片刻自动登记为 T1 实例）§r"));
+            sp.sendSystemMessage(Component.literal(" 状态：§7未成形/未登记§r（需按 T1 结构模板（7×7×7）搭好结构，校验通过后自动登记为 T1 实例）"));
             return;
         }
         if (inst.exploded) {

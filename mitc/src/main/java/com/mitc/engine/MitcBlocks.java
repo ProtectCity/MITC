@@ -54,6 +54,17 @@ public final class MitcBlocks {
     public static final DeferredBlock<EngineIoPortBlock> ENGINE_IO_PORT = BLOCKS.registerBlock(
             "engine_io_port", EngineIoPortBlock::new, machineProps());
 
+    /**
+     * 行星发动机推进器（喷口）：同一方块自动拼成 1/3/5/7 的多方块结构；
+     * 点亮时自身发光（lightLevel 随 {@code active} 状态切换）。
+     */
+    public static final DeferredBlock<EngineThrusterBlock> ENGINE_THRUSTER = BLOCKS.registerBlock(
+            "engine_thruster", EngineThrusterBlock::new, engineThrusterProps());
+
+    private static BlockBehaviour.Properties engineThrusterProps() {
+        return machineProps().lightLevel(state -> state.getValue(EngineThrusterBlock.ACTIVE) ? 15 : 0);
+    }
+
     public static final DeferredItem<net.minecraft.world.item.BlockItem> ENGINE_CONTROLLER_ITEM =
             ITEMS.registerSimpleBlockItem("engine_controller", ENGINE_CONTROLLER);
     public static final DeferredItem<net.minecraft.world.item.BlockItem> ENGINE_INPUT_PORT_ITEM =
@@ -62,6 +73,8 @@ public final class MitcBlocks {
             ITEMS.registerSimpleBlockItem("engine_output_port", ENGINE_OUTPUT_PORT);
     public static final DeferredItem<net.minecraft.world.item.BlockItem> ENGINE_IO_PORT_ITEM =
             ITEMS.registerSimpleBlockItem("engine_io_port", ENGINE_IO_PORT);
+    public static final DeferredItem<net.minecraft.world.item.BlockItem> ENGINE_THRUSTER_ITEM =
+            ITEMS.registerSimpleBlockItem("engine_thruster", ENGINE_THRUSTER);
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<EngineControllerBlockEntity>> ENGINE_CONTROLLER_BE =
             BLOCK_ENTITIES.register("engine_controller",
@@ -71,6 +84,10 @@ public final class MitcBlocks {
             BLOCK_ENTITIES.register("engine_port",
                     () -> BlockEntityType.Builder.of(EnginePortBlockEntity::new,
                             ENGINE_INPUT_PORT.get(), ENGINE_OUTPUT_PORT.get(), ENGINE_IO_PORT.get()).build(null));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<EngineThrusterBlockEntity>> ENGINE_THRUSTER_BE =
+            BLOCK_ENTITIES.register("engine_thruster",
+                    () -> BlockEntityType.Builder.of(EngineThrusterBlockEntity::new, ENGINE_THRUSTER.get()).build(null));
 
     /** 独立创造模式标签页：mitc 的全部物品集中在这里（不再是散落在原版建筑标签页）。 */
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> MITC_TAB = CREATIVE_TABS.register("main",
@@ -82,6 +99,7 @@ public final class MitcBlocks {
                         output.accept(ENGINE_INPUT_PORT_ITEM.get());
                         output.accept(ENGINE_OUTPUT_PORT_ITEM.get());
                         output.accept(ENGINE_IO_PORT_ITEM.get());
+                        output.accept(ENGINE_THRUSTER_ITEM.get());
                     })
                     .build());
 

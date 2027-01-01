@@ -70,6 +70,10 @@ public final class MitcConfig {
     public static final ModConfigSpec.IntValue ENGINE_LEASE_TICKS;
     public static final ModConfigSpec.IntValue ENGINE_GRACE_TICKS;
 
+    // ---- 推进器（engine_thruster 多方块与推进光效）----
+    public static final ModConfigSpec.DoubleValue THRUSTER_LIGHT_DISTANCE;
+    public static final ModConfigSpec.DoubleValue THRUSTER_LIGHT_RANGE;
+
     public static final ModConfigSpec SPEC;
 
     static {
@@ -181,6 +185,14 @@ public final class MitcConfig {
                 .defineInRange("engine_heat_radius", 32.0, 1.0, 256.0);
         CLIMATE_ENGINE_HEAT_T1_C = BUILDER.comment("waste heat at the controller of an online T1 engine (C, falls off with distance squared)")
                 .defineInRange("engine_heat_t1_c", 25.0, 0.0, 300.0);
+        BUILDER.pop();
+
+        BUILDER.comment("engine thruster (mitc:engine_thruster; auto-assembled 1/3/5/7 multiblock) exhaust light effect")
+                .push("thruster");
+        THRUSTER_LIGHT_DISTANCE = BUILDER.comment("max distance (blocks) from an online engine controller (ACTIVE/FROZEN with thrust target > 0) within which a thruster cluster lights up")
+                .defineInRange("light_link_distance", 64.0, 1.0, 512.0);
+        THRUSTER_LIGHT_RANGE = BUILDER.comment("radius (blocks) around a lit thruster within which the server sends thruster light packets to players")
+                .defineInRange("light_client_range", 128.0, 16.0, 512.0);
         BUILDER.pop();
 
         SPEC = BUILDER.build();

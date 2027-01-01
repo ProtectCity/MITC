@@ -4,6 +4,7 @@
     "mitc:engine_controller",
     "mitc:engine_input_port",
     "mitc:engine_output_port",
-    "mitc:engine_io_port"
+    "mitc:engine_io_port",
+    "mitc:engine_thruster"
   ]
 }

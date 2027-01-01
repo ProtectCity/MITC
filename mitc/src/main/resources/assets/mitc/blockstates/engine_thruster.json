@@ -1,0 +1,420 @@
+{
+  "variants": {
+    "facing=up,size=1,controller=true,active=true": {
+      "model": "mitc:block/engine_thruster_active"
+    },
+    "facing=up,size=1,controller=true,active=false": {
+      "model": "mitc:block/engine_thruster"
+    },
+    "facing=up,size=1,controller=false,active=true": {
+      "model": "mitc:block/engine_thruster_active"
+    },
+    "facing=up,size=1,controller=false,active=false": {
+      "model": "mitc:block/engine_thruster"
+    },
+    "facing=up,size=3,controller=true,active=true": {
+      "model": "mitc:block/engine_thruster_active"
+    },
+    "facing=up,size=3,controller=true,active=false": {
+      "model": "mitc:block/engine_thruster"
+    },
+    "facing=up,size=3,controller=false,active=true": {
+      "model": "mitc:block/engine_thruster_active"
+    },
+    "facing=up,size=3,controller=false,active=false": {
+      "model": "mitc:block/engine_thruster"
+    },
+    "facing=up,size=5,controller=true,active=true": {
+      "model": "mitc:block/engine_thruster_active"
+    },
+    "facing=up,size=5,controller=true,active=false": {
+      "model": "mitc:block/engine_thruster"
+    },
+    "facing=up,size=5,controller=false,active=true": {
+      "model": "mitc:block/engine_thruster_active"
+    },
+    "facing=up,size=5,controller=false,active=false": {
+      "model": "mitc:block/engine_thruster"
+    },
+    "facing=up,size=7,controller=true,active=true": {
+      "model": "mitc:block/engine_thruster_active"
+    },
+    "facing=up,size=7,controller=true,active=false": {
+      "model": "mitc:block/engine_thruster"
+    },
+    "facing=up,size=7,controller=false,active=true": {
+      "model": "mitc:block/engine_thruster_active"
+    },
+    "facing=up,size=7,controller=false,active=false": {
+      "model": "mitc:block/engine_thruster"
+    },
+    "facing=down,size=1,controller=true,active=true": {
+      "model": "mitc:block/engine_thruster_active",
+      "x": 180
+    },
+    "facing=down,size=1,controller=true,active=false": {
+      "model": "mitc:block/engine_thruster",
+      "x": 180
+    },
+    "facing=down,size=1,controller=false,active=true": {
+      "model": "mitc:block/engine_thruster_active",
+      "x": 180
+    },
+    "facing=down,size=1,controller=false,active=false": {
+      "model": "mitc:block/engine_thruster",
+      "x": 180
+    },
+    "facing=down,size=3,controller=true,active=true": {
+      "model": "mitc:block/engine_thruster_active",
+      "x": 180
+    },
+    "facing=down,size=3,controller=true,active=false": {
+      "model": "mitc:block/engine_thruster",
+      "x": 180
+    },
+    "facing=down,size=3,controller=false,active=true": {
+      "model": "mitc:block/engine_thruster_active",
+      "x": 180
+    },
+    "facing=down,size=3,controller=false,active=false": {
+      "model": "mitc:block/engine_thruster",
+      "x": 180
+    },
+    "facing=down,size=5,controller=true,active=true": {
+      "model": "mitc:block/engine_thruster_active",
+      "x": 180
+    },
+    "facing=down,size=5,controller=true,active=false": {
+      "model": "mitc:block/engine_thruster",
+      "x": 180
+    },
+    "facing=down,size=5,controller=false,active=true": {
+      "model": "mitc:block/engine_thruster_active",
+      "x": 180
+    },
+    "facing=down,size=5,controller=false,active=false": {
+      "model": "mitc:block/engine_thruster",
+      "x": 180
+    },
+    "facing=down,size=7,controller=true,active=true": {
+      "model": "mitc:block/engine_thruster_active",
+      "x": 180
+    },
+    "facing=down,size=7,controller=true,active=false": {
+      "model": "mitc:block/engine_thruster",
+      "x": 180
+    },
+    "facing=down,size=7,controller=false,active=true": {
+      "model": "mitc:block/engine_thruster_active",
+      "x": 180
+    },
+    "facing=down,size=7,controller=false,active=false": {
+      "model": "mitc:block/engine_thruster",
+      "x": 180
+    },
+    "facing=north,size=1,controller=true,active=true": {
+      "model": "mitc:block/engine_thruster_active",
+      "x": 90
+    },
+    "facing=north,size=1,controller=true,active=false": {
+      "model": "mitc:block/engine_thruster",
+      "x": 90
+    },
+    "facing=north,size=1,controller=false,active=true": {
+      "model": "mitc:block/engine_thruster_active",
+      "x": 90
+    },
+    "facing=north,size=1,controller=false,active=false": {
+      "model": "mitc:block/engine_thruster",
+      "x": 90
+    },
+    "facing=north,size=3,controller=true,active=true": {
+      "model": "mitc:block/engine_thruster_active",
+      "x": 90
+    },
+    "facing=north,size=3,controller=true,active=false": {
+      "model": "mitc:block/engine_thruster",
+      "x": 90
+    },
+    "facing=north,size=3,controller=false,active=true": {
+      "model": "mitc:block/engine_thruster_active",
+      "x": 90
+    },
+    "facing=north,size=3,controller=false,active=false": {
+      "model": "mitc:block/engine_thruster",
+      "x": 90
+    },
+    "facing=north,size=5,controller=true,active=true": {
+      "model": "mitc:block/engine_thruster_active",
+      "x": 90
+    },
+    "facing=north,size=5,controller=true,active=false": {
+      "model": "mitc:block/engine_thruster",
+      "x": 90
+    },
+    "facing=north,size=5,controller=false,active=true": {
+      "model": "mitc:block/engine_thruster_active",
+      "x": 90
+    },
+    "facing=north,size=5,controller=false,active=false": {
+      "model": "mitc:block/engine_thruster",
+      "x": 90
+    },
+    "facing=north,size=7,controller=true,active=true": {
+      "model": "mitc:block/engine_thruster_active",
+      "x": 90
+    },
+    "facing=north,size=7,controller=true,active=false": {
+      "model": "mitc:block/engine_thruster",
+      "x": 90
+    },
+    "facing=north,size=7,controller=false,active=true": {
+      "model": "mitc:block/engine_thruster_active",
+      "x": 90
+    },
+    "facing=north,size=7,controller=false,active=false": {
+      "model": "mitc:block/engine_thruster",
+      "x": 90
+    },
+    "facing=south,size=1,controller=true,active=true": {
+      "model": "mitc:block/engine_thruster_active",
+      "x": 90,
+      "y": 180
+    },
+    "facing=south,size=1,controller=true,active=false": {
+      "model": "mitc:block/engine_thruster",
+      "x": 90,
+      "y": 180
+    },
+    "facing=south,size=1,controller=false,active=true": {
+      "model": "mitc:block/engine_thruster_active",
+      "x": 90,
+      "y": 180
+    },
+    "facing=south,size=1,controller=false,active=false": {
+      "model": "mitc:block/engine_thruster",
+      "x": 90,
+      "y": 180
+    },
+    "facing=south,size=3,controller=true,active=true": {
+      "model": "mitc:block/engine_thruster_active",
+      "x": 90,
+      "y": 180
+    },
+    "facing=south,size=3,controller=true,active=false": {
+      "model": "mitc:block/engine_thruster",
+      "x": 90,
+      "y": 180
+    },
+    "facing=south,size=3,controller=false,active=true": {
+      "model": "mitc:block/engine_thruster_active",
+      "x": 90,
+      "y": 180
+    },
+    "facing=south,size=3,controller=false,active=false": {
+      "model": "mitc:block/engine_thruster",
+      "x": 90,
+      "y": 180
+    },
+    "facing=south,size=5,controller=true,active=true": {
+      "model": "mitc:block/engine_thruster_active",
+      "x": 90,
+      "y": 180
+    },
+    "facing=south,size=5,controller=true,active=false": {
+      "model": "mitc:block/engine_thruster",
+      "x": 90,
+      "y": 180
+    },
+    "facing=south,size=5,controller=false,active=true": {
+      "model": "mitc:block/engine_thruster_active",
+      "x": 90,
+      "y": 180
+    },
+    "facing=south,size=5,controller=false,active=false": {
+      "model": "mitc:block/engine_thruster",
+      "x": 90,
+      "y": 180
+    },
+    "facing=south,size=7,controller=true,active=true": {
+      "model": "mitc:block/engine_thruster_active",
+      "x": 90,
+      "y": 180
+    },
+    "facing=south,size=7,controller=true,active=false": {
+      "model": "mitc:block/engine_thruster",
+      "x": 90,
+      "y": 180
+    },
+    "facing=south,size=7,controller=false,active=true": {
+      "model": "mitc:block/engine_thruster_active",
+      "x": 90,
+      "y": 180
+    },
+    "facing=south,size=7,controller=false,active=false": {
+      "model": "mitc:block/engine_thruster",
+      "x": 90,
+      "y": 180
+    },
+    "facing=east,size=1,controller=true,active=true": {
+      "model": "mitc:block/engine_thruster_active",
+      "x": 90,
+      "y": 90
+    },
+    "facing=east,size=1,controller=true,active=false": {
+      "model": "mitc:block/engine_thruster",
+      "x": 90,
+      "y": 90
+    },
+    "facing=east,size=1,controller=false,active=true": {
+      "model": "mitc:block/engine_thruster_active",
+      "x": 90,
+      "y": 90
+    },
+    "facing=east,size=1,controller=false,active=false": {
+      "model": "mitc:block/engine_thruster",
+      "x": 90,
+      "y": 90
+    },
+    "facing=east,size=3,controller=true,active=true": {
+      "model": "mitc:block/engine_thruster_active",
+      "x": 90,
+      "y": 90
+    },
+    "facing=east,size=3,controller=true,active=false": {
+      "model": "mitc:block/engine_thruster",
+      "x": 90,
+      "y": 90
+    },
+    "facing=east,size=3,controller=false,active=true": {
+      "model": "mitc:block/engine_thruster_active",
+      "x": 90,
+      "y": 90
+    },
+    "facing=east,size=3,controller=false,active=false": {
+      "model": "mitc:block/engine_thruster",
+      "x": 90,
+      "y": 90
+    },
+    "facing=east,size=5,controller=true,active=true": {
+      "model": "mitc:block/engine_thruster_active",
+      "x": 90,
+      "y": 90
+    },
+    "facing=east,size=5,controller=true,active=false": {
+      "model": "mitc:block/engine_thruster",
+      "x": 90,
+      "y": 90
+    },
+    "facing=east,size=5,controller=false,active=true": {
+      "model": "mitc:block/engine_thruster_active",
+      "x": 90,
+      "y": 90
+    },
+    "facing=east,size=5,controller=false,active=false": {
+      "model": "mitc:block/engine_thruster",
+      "x": 90,
+      "y": 90
+    },
+    "facing=east,size=7,controller=true,active=true": {
+      "model": "mitc:block/engine_thruster_active",
+      "x": 90,
+      "y": 90
+    },
+    "facing=east,size=7,controller=true,active=false": {
+      "model": "mitc:block/engine_thruster",
+      "x": 90,
+      "y": 90
+    },
+    "facing=east,size=7,controller=false,active=true": {
+      "model": "mitc:block/engine_thruster_active",
+      "x": 90,
+      "y": 90
+    },
+    "facing=east,size=7,controller=false,active=false": {
+      "model": "mitc:block/engine_thruster",
+      "x": 90,
+      "y": 90
+    },
+    "facing=west,size=1,controller=true,active=true": {
+      "model": "mitc:block/engine_thruster_active",
+      "x": 90,
+      "y": 270
+    },
+    "facing=west,size=1,controller=true,active=false": {
+      "model": "mitc:block/engine_thruster",
+      "x": 90,
+      "y": 270
+    },
+    "facing=west,size=1,controller=false,active=true": {
+      "model": "mitc:block/engine_thruster_active",
+      "x": 90,
+      "y": 270
+    },
+    "facing=west,size=1,controller=false,active=false": {
+      "model": "mitc:block/engine_thruster",
+      "x": 90,
+      "y": 270
+    },
+    "facing=west,size=3,controller=true,active=true": {
+      "model": "mitc:block/engine_thruster_active",
+      "x": 90,
+      "y": 270
+    },
+    "facing=west,size=3,controller=true,active=false": {
+      "model": "mitc:block/engine_thruster",
+      "x": 90,
+      "y": 270
+    },
+    "facing=west,size=3,controller=false,active=true": {
+      "model": "mitc:block/engine_thruster_active",
+      "x": 90,
+      "y": 270
+    },
+    "facing=west,size=3,controller=false,active=false": {
+      "model": "mitc:block/engine_thruster",
+      "x": 90,
+      "y": 270
+    },
+    "facing=west,size=5,controller=true,active=true": {
+      "model": "mitc:block/engine_thruster_active",
+      "x": 90,
+      "y": 270
+    },
+    "facing=west,size=5,controller=true,active=false": {
+      "model": "mitc:block/engine_thruster",
+      "x": 90,
+      "y": 270
+    },
+    "facing=west,size=5,controller=false,active=true": {
+      "model": "mitc:block/engine_thruster_active",
+      "x": 90,
+      "y": 270
+    },
+    "facing=west,size=5,controller=false,active=false": {
+      "model": "mitc:block/engine_thruster",
+      "x": 90,
+      "y": 270
+    },
+    "facing=west,size=7,controller=true,active=true": {
+      "model": "mitc:block/engine_thruster_active",
+      "x": 90,
+      "y": 270
+    },
+    "facing=west,size=7,controller=true,active=false": {
+      "model": "mitc:block/engine_thruster",
+      "x": 90,
+      "y": 270
+    },
+    "facing=west,size=7,controller=false,active=true": {
+      "model": "mitc:block/engine_thruster_active",
+      "x": 90,
+      "y": 270
+    },
+    "facing=west,size=7,controller=false,active=false": {
+      "model": "mitc:block/engine_thruster",
+      "x": 90,
+      "y": 270
+    }
+  }
+}
