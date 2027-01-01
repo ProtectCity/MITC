@@ -53,7 +53,7 @@ import java.util.stream.Stream;
  * </pre>
  */
 public final class MitcdWatch {
-    public static final String VERSION = "0.3.0";
+    public static final String VERSION = "0.3.1";
     private static final DateTimeFormatter TS = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss.SSS");
     private static final Charset GBK = Charset.forName("GBK");
 
@@ -1387,10 +1387,9 @@ public final class MitcdWatch {
     // ------------------------------------------------------------------ options guard
 
     /**
-     * 资源重载失败时原版会把 options.txt 的 resourcePacks 清空并写回（卡 MOJANG 的直接副作用）。
-     * 这里在会话结束后检测：若本次日志出现 "Caught error loading resourcepacks" 且当前 options.txt
-     * 的玩家资源包比启动前快照少，就把 resourcePacks / incompatibleResourcePacks 两行按启动前快照手术式恢复
-     * （其余设置保持现行文件中玩家本局的改动）。
+     * 资源重载失败（卡 MOJANG 的根因）时原版会把 options.txt 整体重置并写回——不只是资源包，键位/视频等设置也会一起回默认。
+     * 因此这里在会话结束后检测到日志出现 "Caught error loading resourcepacks" 时，直接用启动前快照
+     * （{@code mitcd/options-history/prelaunch.txt}，由模组在读取 options.txt 之前写下）整文件覆盖回去。
      */
     private static void restoreOptionsIfWiped(Session s) {
         if (!s.reloadError) {
@@ -1399,8 +1398,8 @@ public final class MitcdWatch {
         Path hist = gameDir.resolve("mitcd").resolve("options-history");
         Path prelaunch = hist.resolve("prelaunch.txt");
         Path options = gameDir.resolve("options.txt");
-        if (!Files.isRegularFile(prelaunch) || !Files.isRegularFile(options)) {
-            s.optionsRestoreNote = "skip: snapshot or options missing";
+        if (!Files.isRegularFile(prelaunch)) {
+            s.optionsRestoreNote = "skip: prelaunch snapshot missing";
             log("options guard: " + s.optionsRestoreNote);
             return;
         }
@@ -1411,38 +1410,27 @@ public final class MitcdWatch {
                 log("options guard: " + s.optionsRestoreNote);
                 return;
             }
-            String snap = Files.readString(prelaunch, StandardCharsets.UTF_8);
-            String cur = Files.readString(options, StandardCharsets.UTF_8);
-            String snapPacks = findLineStartingWith(snap, "resourcePacks:");
-            String curPacks = findLineStartingWith(cur, "resourcePacks:");
-            if (snapPacks == null || curPacks == null) {
-                s.optionsRestoreNote = "skip: resourcePacks line not found";
+            byte[] snap = Files.readAllBytes(prelaunch);
+            byte[] cur = Files.isRegularFile(options) ? Files.readAllBytes(options) : null;
+            if (cur != null && java.util.Arrays.equals(cur, snap)) {
+                s.optionsRestoreNote = "noop: options.txt already equals snapshot";
                 log("options guard: " + s.optionsRestoreNote);
                 return;
             }
-            int snapUser = countOccurrences(snapPacks, "\"file/");
-            int curUser = countOccurrences(curPacks, "\"file/");
-            if (snapUser <= curUser) {
-                s.optionsRestoreNote = "noop: user packs not lost (snapshot=" + snapUser + " current=" + curUser + ")";
-                log("options guard: " + s.optionsRestoreNote);
-                return;
+            // 重置前先留下现场，便于排查
+            if (cur != null) {
+                Path kept = hist.resolve("reset-" + s.id + ".txt");
+                try {
+                    Files.write(kept, cur);
+                } catch (IOException ignored) {
+                }
             }
-            String updated = replaceLineStartingWith(cur, "resourcePacks:", snapPacks);
-            String snapInc = findLineStartingWith(snap, "incompatibleResourcePacks:");
-            if (snapInc != null) {
-                updated = replaceLineStartingWith(updated, "incompatibleResourcePacks:", snapInc);
-            }
-            if (updated.equals(cur)) {
-                s.optionsRestoreNote = "noop: unchanged";
-                return;
-            }
-            Files.writeString(options, updated, StandardCharsets.UTF_8,
-                    StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING);
+            Files.write(options, snap, StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING);
             s.optionsRestored = true;
-            s.optionsRestoreNote = "restored user packs " + curUser + " -> " + snapUser;
+            s.optionsRestoreNote = "restored whole options.txt (" + snap.length + " bytes) from prelaunch snapshot";
             log("options guard: " + s.optionsRestoreNote);
             appendEvent(System.currentTimeMillis(), s, "options_restored",
-                    "{\"user_packs_before\":" + curUser + ",\"user_packs_after\":" + snapUser + "}");
+                    "{\"bytes\":" + snap.length + ",\"reset_bytes\":" + (cur == null ? -1 : cur.length) + "}");
         } catch (IOException e) {
             s.optionsRestoreNote = "error: " + e;
             log("options guard: " + s.optionsRestoreNote);
