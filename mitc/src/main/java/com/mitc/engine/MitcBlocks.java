@@ -19,7 +19,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
  * mitc 的方块 / 物品 / 方块实体 / 创造模式标签页注册。
  *
  * <p>行星发动机的物理结构由玩家自行搭建，mitc 只提供：控制器、输入口、输出口、输入输出口（四个方块），
- * 以及一个独立的创造模式物品标签页「太冷了：核心」。</p>
+ * 以及一个独立的创造模式物品标签页「MITC：核心」。</p>
  */
 public final class MitcBlocks {
     private MitcBlocks() {

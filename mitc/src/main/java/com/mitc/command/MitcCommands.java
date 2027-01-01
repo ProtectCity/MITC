@@ -186,7 +186,7 @@ public final class MitcCommands {
     private static int engineList(CommandSourceStack src) {
         MitcState s = state(src);
         if (s.getInstances().isEmpty()) {
-            return reply(src, "§6[MITC]§r 暂无行星发动机实例（在创造标签页「太冷了：核心」拿控制器放下即可自动登记；引擎结构由玩家自行搭建）");
+            return reply(src, "§6[MITC]§r 暂无行星发动机实例（在创造标签页「MITC：核心」拿控制器放下即可自动登记；引擎结构由玩家自行搭建）");
         }
         reply(src, "§6[MITC]§r 行星发动机实例（共 " + s.getInstances().size() + " 台）：");
         for (EngineInstance inst : s.getInstances()) {
