@@ -11,7 +11,7 @@ version="${mod_version}"
 displayName="${mod_name}"
 authors="MITC"
 description='''
-Minecraft Is Too Cold 调试模组（mitcd）：面向 AI 的只读调试信息导出，全部输出为 JSON。
+MinecraftIsTooCold（MITC）调试模组（mitcd）：面向 AI 的只读调试信息导出，全部输出为 JSON。
 提供 /mitcd dump（写 mitcd/*.json 完整快照）、/mitcd state|instances|config|world|players|climate|history|log|mods 等分段查询，
 并在服务器启动、每日推进与固定间隔写入自动快照/历史样本。不提供任何改变游戏状态的写操作。
 '''
