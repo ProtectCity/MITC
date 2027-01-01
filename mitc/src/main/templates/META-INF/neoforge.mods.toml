@@ -11,7 +11,7 @@ version="${mod_version}"
 displayName="${mod_name}"
 authors="MITC"
 description='''
-Minecraft Is Too Cold 核心模组：承载 KubeJS 无法实现的服务端计时/结算逻辑、气候层、行星发动机与 CC 控制接口。
+MinecraftIsTooCold（MITC）核心模组：承载 KubeJS 无法实现的服务端计时/结算逻辑、气候层、行星发动机与 CC 控制接口。
 KubeJS 侧新增内容统一使用命名空间 mitck（assets/mitck、data/mitck、配方 ID mitck:*）。
 '''
 

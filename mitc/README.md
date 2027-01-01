@@ -1,6 +1,6 @@
 # MITC Core（NeoForge 1.21.1 MDK 工作区）
 
-`Minecraft Is Too Cold` 整合包的核心模组工作区。
+`MinecraftIsTooCold`（MITC）整合包的核心模组工作区。
 
 - 模组 ID：`mitc`（包名 `com.mitc`）
 - KubeJS 内容命名空间：`mitck`（`assets/mitck`、`data/mitck`、配方 ID `mitck:*`）
