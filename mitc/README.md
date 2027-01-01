@@ -24,11 +24,14 @@ gradle/mojang-mirror.gradle                   国内网络镜像脚本（Maven �
 gradlew.bat build
 ```
 
-产物在 `build/libs/mitc-<版本>.jar`。
+产物在 `build/libs/mitc-<版本>.jar`。本机验证时使用：
 
-编译期 `compileOnly` 依赖（`libs/ColdSweat-2.4.5.jar`、`libs/advancedweather-0.1.5.jar`、`libs/cc-tweaked-1.21.1-forge-1.123.1.jar`）需从上游获取后放入 `libs/`，本仓库不重新分发。
+```bat
+set GRADLE_USER_HOME=K:\MITC\.gradle-work
+K:\MITC\tools\gradle-9.2.1\bin\gradle.bat --no-daemon build
+```
 
-（首次构建会自动生成 NeoForm 反编译/重编译产物并缓存到 Gradle 用户目录，约 6–7 分钟；之后增量构建约 20 秒。）
+（首次构建会自动生成 NeoForm 反编译/重编译产物并缓存到 `GRADLE_USER_HOME`，约 6–7 分钟；之后增量构建约 20 秒。）
 
 ## 网络镜像说明
 
@@ -48,4 +51,4 @@ gradlew.bat build
 
 - 服务端权威逻辑、存档、方块实体、客户端界面等 KubeJS 做不到的内容 → 写在本模组 `com.mitc.*`。
 - 配方、解锁条件、文案、资源等可热重载内容 → 放 KubeJS，命名空间统一 `mitck`，引用其他模组物品时保持原命名空间。
-- 设计文档见仓库根目录 `docs/核心玩法设计与开发计划.md`。
+- 设计文档见 `K:/MITC/design/`（资产内 `MinecraftIsTooCold-核心玩法设计.md` / `设计总览.html`）。
