@@ -49,6 +49,18 @@ cd mitc
 
 自动写入：服务器启动写 `boot.json` + `latest.json`；每跨结算日追加 `days.jsonl` 并刷新 `latest.json`；每 100 tick 记录一条内存样本（环形 720 条），随快照的 `history` 段输出。
 
+### 加载期监视进程 mitcd-watch（独立于 MC 的 java 进程，参考 Crash Assistant）
+
+游戏加载阶段 mitcd 模组尚未加载，因此另提供一个独立 java 进程 `mitcd_watch-0.2.0.jar`（纯 JDK，无 MC 依赖）：
+
+- 常驻运行，自动发现 `--gameDir` 匹配的 Minecraft 进程（Windows 下用系统 CIM 查询命令行，作为 ProcessHandle 的回退），增量解析 `logs/latest.log`，并参考 `logs/debug.log` 更新时间判断进展；
+- 输出到 `<gameDir>/mitcd/launch/`：
+  - `status.json`：实时完整状态（每 1 秒原子覆盖）——verdict（WAITING_FOR_GAME / LAUNCHING / LOADING / STALLED / BROKEN_MOD_STATE / AT_TITLE / IN_WORLD / EXITED_*）、阶段表（9 阶段首次到达时间）、日志进度与卡顿秒数、标记计数（Found mod file / Mod List 条数 / 声音 / 标题等）、异常信号（Failed to create mod instance、ExceptionInInitializerError、ModLoadingException、Cowardly refusing 计数、ERROR 样本、新增 crash-reports）、进程信息（pid、主类、-Xmx/-Xms、CPU、内存）、最近日志尾部、`[MITC]` 行、mods jar 列表等；
+  - `events.jsonl`：会话/阶段/结论/broken 事件流；
+  - `final-<sessionId>.json` / `final-latest.json`：一次启动结束后的完整报告（含完整错误样本、完整尾部、完整 MITC 日志行）。
+- 源码在 `mitcd/watch/src/`；`mitcd/watch/build_watch.bat` 用 JDK 21 javac/jar 构建；部署到实例的 `local/mitcd_watch/`（`start_mitcd_watch.bat` 后台常驻，`stop_mitcd_watch.bat` 按 `watch.lock` 中的 pid 停止）。
+- 手动用法：`java -jar mitcd_watch-0.2.0.jar --gameDir <实例目录> [--interval-ms 1000] [--stall-seconds 60] [--duration-seconds 0] [--once] [--no-process-check]`。
+
 ## 说明
 
 - `Brainlayers`（`brainlayers`）与 `Brainlayers-Ultra`（`ppbule`）拼豆相关模组**不再内嵌**于 mitc/mitcc，整合包按原版模组 + 附属模组的方式另行安装，本仓库不包含其代码与资源。
