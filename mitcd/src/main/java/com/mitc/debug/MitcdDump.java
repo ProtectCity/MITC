@@ -221,15 +221,23 @@ public final class MitcdDump {
             return Double.NaN;
         }
         int currentDay = s.getDay();
+        java.lang.reflect.Field f;
         try {
-            java.lang.reflect.Field f = MitcState.class.getDeclaredField("day");
+            f = MitcState.class.getDeclaredField("day");
             f.setAccessible(true);
-            f.setInt(s, day);
-            double v = MitcSim.temperature(s);
-            f.setInt(s, currentDay);
-            return v;
         } catch (Throwable t) {
             return Double.NaN;
+        }
+        try {
+            f.setInt(s, day);
+            return MitcSim.temperature(s);
+        } catch (Throwable t) {
+            return Double.NaN;
+        } finally {
+            try {
+                f.setInt(s, currentDay);
+            } catch (Throwable ignored) {
+            }
         }
     }
 
