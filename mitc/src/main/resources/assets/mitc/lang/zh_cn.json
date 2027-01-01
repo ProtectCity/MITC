@@ -1,0 +1,7 @@
+{
+  "itemGroup.mitc": "太冷了：核心",
+  "block.mitc.engine_controller": "行星发动机控制器",
+  "block.mitc.engine_input_port": "行星发动机输入口",
+  "block.mitc.engine_output_port": "行星发动机输出口",
+  "block.mitc.engine_io_port": "行星发动机输入/输出口"
+}

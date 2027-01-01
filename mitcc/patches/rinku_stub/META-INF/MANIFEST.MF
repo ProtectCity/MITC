@@ -1,0 +1,14 @@
+Manifest-Version: 1.0
+Specification-Title: Rinku
+Specification-Vendor: Keksuccino, ds58 (former author; MCEF), CinemaMod 
+ Group (former author, MCEF)
+Specification-Version: 3.0.4
+Implementation-Title: Rinku
+Implementation-Version: 3.0.4
+Implementation-Vendor: Keksuccino, ds58 (former author; MCEF), CinemaMod
+  Group (former author, MCEF)
+Built-On-Java: 21.0.11+10-LTS (Amazon.com Inc.)
+Built-On-Minecraft: 1.21.1
+java-cef-commit: 2eb4ca2648bda91d1dfed81e9a37ba92e757aff9
+Automatic-Module-Name: rinku
+

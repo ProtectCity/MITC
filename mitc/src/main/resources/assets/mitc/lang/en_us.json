@@ -1,0 +1,7 @@
+{
+  "itemGroup.mitc": "Minecraft Is Too Cold",
+  "block.mitc.engine_controller": "Planetary Engine Controller",
+  "block.mitc.engine_input_port": "Planetary Engine Input Port",
+  "block.mitc.engine_output_port": "Planetary Engine Output Port",
+  "block.mitc.engine_io_port": "Planetary Engine I/O Port"
+}

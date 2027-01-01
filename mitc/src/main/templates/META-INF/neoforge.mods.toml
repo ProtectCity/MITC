@@ -1,0 +1,65 @@
+# MITC Core (modid: mitc) — NeoForge 1.21.1
+# 占位属性（花括号加属性名）由 Gradle 的 generateModMetadata 任务按 gradle.properties 展开。
+
+modLoader="javafml"
+loaderVersion="${loader_version_range}"
+license="${mod_license}"
+
+[[mods]]
+modId="${mod_id}"
+version="${mod_version}"
+displayName="${mod_name}"
+authors="MITC"
+description='''
+Minecraft Is Too Cold 核心模组：承载 KubeJS 无法实现的服务端计时/结算逻辑、气候层、行星发动机与 CC 控制接口。
+KubeJS 侧新增内容统一使用命名空间 mitck（assets/mitck、data/mitck、配方 ID mitck:*）。
+'''
+
+# 以后需要访问转换器时取消注释，并在 src/main/resources 放置 META-INF/accesstransformer.cfg。
+#[[accessTransformers]]
+#file="META-INF/accesstransformer.cfg"
+
+[[dependencies.${mod_id}]]
+    modId="neoforge"
+    type="required"
+    versionRange="[${neo_version},)"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.${mod_id}]]
+    modId="minecraft"
+    type="required"
+    versionRange="${minecraft_version_range}"
+    ordering="NONE"
+    side="BOTH"
+
+# KubeJS 为可选前置：未安装时不阻止加载，安装时保证本模组在其之后初始化。
+[[dependencies.${mod_id}]]
+    modId="kubejs"
+    type="optional"
+    versionRange="[2101.7.2,)"
+    ordering="AFTER"
+    side="BOTH"
+
+# 气候层联动：ColdSweat（世界/体温）与 Advanced Weather（天气/大气采样）均为可选前置。
+[[dependencies.${mod_id}]]
+    modId="cold_sweat"
+    type="optional"
+    versionRange="[*,)"
+    ordering="AFTER"
+    side="BOTH"
+
+[[dependencies.${mod_id}]]
+    modId="advancedweather"
+    type="optional"
+    versionRange="[0.1.0,)"
+    ordering="AFTER"
+    side="BOTH"
+
+# CC:Tweaked 为可选前置：安装时控制器会暴露 planetary_engine 外设（M2）。
+[[dependencies.${mod_id}]]
+    modId="computercraft"
+    type="optional"
+    versionRange="[*,)"
+    ordering="AFTER"
+    side="BOTH"

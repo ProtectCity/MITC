@@ -1,0 +1,17 @@
+# Gradle
+.gradle/
+build/
+!gradle/wrapper/
+# IDE
+.idea/
+*.iml
+out/
+# 本地编译期第三方依赖
+mitc/libs/*.jar
+# 运行与日志
+run/
+logs/
+*.log
+# 本地产物
+*.jar
+!gradle/wrapper/gradle-wrapper.jar

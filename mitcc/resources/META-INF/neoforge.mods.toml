@@ -1,0 +1,54 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="GPL-3.0-only"
+
+[[mods]]
+modId="mitc_compat"
+version="1.3.5"
+displayName="MITC Compat (mitcc)"
+description='''MinecraftIsTooCold 兼容性（体验优化）层：在 Rinku 共享的 JCEF 运行时之上提供 MCEF API，并调和相互冲突的模组、使双方功能都保留（windtunnel 与 Copycat Wing 升力门冲突、Amendments 与 AFN 讲台同步、Cyber Goggles 与 Pipes N Physics 护目镜提示、Repackaged 与 Fluid Logistics 包裹提示、Ponderer 与 copyfoxies 的 Ponder 模型数据、Farmer's Delight 1.3.5+ 与 Alloyed 切菜板 API，以及供附属模组使用的 Farmer's Delight 派／牧羊人派模型别名）。'''
+
+[[mods]]
+modId="mcef"
+version="2.1.6-mitc"
+displayName="MCEF (provided by MITC Compat)"
+displayTest="NONE"
+description='''由 MITC Compat 在 Rinku 共享 JCEF 运行时之上提供的 MCEF API 类（不单独捆绑 org.cef 类）。'''
+
+[[mixins]]
+config="mitc_compat.mixins.json"
+
+[[dependencies.mitc_compat]]
+modId="neoforge"
+type="required"
+versionRange="[21.1.0,)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.mitc_compat]]
+modId="rinku"
+type="required"
+versionRange="[3.0.0,)"
+ordering="AFTER"
+side="BOTH"
+
+[[dependencies.mcef]]
+modId="neoforge"
+type="required"
+versionRange="[21.1.0,)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.mcef]]
+modId="minecraft"
+type="required"
+versionRange="[1.21,)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.mcef]]
+modId="rinku"
+type="required"
+versionRange="[3.0.0,)"
+ordering="AFTER"
+side="BOTH"

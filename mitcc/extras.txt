@@ -1,0 +1,446 @@
+total need 556 extras 445
+d 1 com/brainlayers/ItemAvailability                                         <- BeadSearchScreen, PegboardMenu, PegboardTableBlockEntity
+d 1 com/brainlayers/content/lightbulb/FreshLampTrading                       <- BeadMerchantResultMixin
+d 2 com/brainlayers/content/PillowBlock                                      <- ItemAvailability
+d 2 com/brainlayers/content/PillowBlock$PillowColor                          <- ItemAvailability
+d 2 com/brainlayers/content/amusement/AmusementContent                       <- ItemAvailability
+d 2 com/brainlayers/content/awards/AwardContent                              <- ItemAvailability
+d 2 com/brainlayers/content/drinks/BeverageContent                           <- ItemAvailability
+d 2 com/brainlayers/content/energy/EnergyContent                             <- ItemAvailability
+d 2 com/brainlayers/content/forgetting/ForgettingContent                     <- ItemAvailability
+d 2 com/brainlayers/content/jaderabbit/JadeRabbitContent                     <- ItemAvailability
+d 2 com/brainlayers/content/lasso/LassoContent                               <- ItemAvailability
+d 2 com/brainlayers/content/lightbulb/FreshLampTrading$Context               <- FreshLampTrading
+d 2 com/brainlayers/content/meaningfurnace/MeaningFurnaceContent             <- ItemAvailability
+d 2 com/brainlayers/content/outlawallay/OutlawAllayContent                   <- ItemAvailability
+d 2 com/brainlayers/content/piggyfurnace/PiggyFurnaceContent                 <- ItemAvailability
+d 2 com/brainlayers/content/projector/ProjectorContent                       <- ItemAvailability
+d 2 com/brainlayers/content/ringtoss/RingContent                             <- ItemAvailability
+d 2 com/brainlayers/content/snackcart/SnackCartContent                       <- ItemAvailability
+d 3 com/brainlayers/BrainlayersConfig                                        <- PillowBlock
+d 3 com/brainlayers/content/PillowBlock$1                                    <- PillowBlock
+d 3 com/brainlayers/content/PillowBlockEntity                                <- PillowBlock
+d 3 com/brainlayers/content/PillowManager                                    <- PillowBlock
+d 3 com/brainlayers/content/amusement/AmusementSecurity                      <- AmusementContent
+d 3 com/brainlayers/content/amusement/HandbookItem                           <- AmusementContent
+d 3 com/brainlayers/content/amusement/ParkNetwork                            <- AmusementContent
+d 3 com/brainlayers/content/amusement/SecurityHatItem                        <- AmusementContent
+d 3 com/brainlayers/content/awards/AwardDisplayEntity                        <- AwardContent
+d 3 com/brainlayers/content/awards/AwardItem                                 <- AwardContent
+d 3 com/brainlayers/content/awards/AwardMenu                                 <- AwardContent
+d 3 com/brainlayers/content/awards/AwardTableBlock                           <- AwardContent
+d 3 com/brainlayers/content/drinks/BeverageItem                              <- BeverageContent
+d 3 com/brainlayers/content/drinks/MilkEggMobEffect                          <- BeverageContent
+d 3 com/brainlayers/content/energy/CrystalCanItem                            <- EnergyContent
+d 3 com/brainlayers/content/energy/EnergyContent$1                           <- EnergyContent
+d 3 com/brainlayers/content/energy/EnergyDrinkItem                           <- EnergyContent
+d 3 com/brainlayers/content/energy/EnergyShard                               <- EnergyContent
+d 3 com/brainlayers/content/energy/ThrownEnergyCan                           <- EnergyContent
+d 3 com/brainlayers/content/forgetting/ForgettingContent$1                   <- ForgettingContent
+d 3 com/brainlayers/content/forgetting/ForgettingTotemItem                   <- ForgettingContent
+d 3 com/brainlayers/content/forgetting/ForgottenSpawns                       <- ForgettingContent
+d 3 com/brainlayers/content/jaderabbit/GiantMooncake                         <- JadeRabbitContent
+d 3 com/brainlayers/content/jaderabbit/JadeRabbit                            <- JadeRabbitContent
+d 3 com/brainlayers/content/jaderabbit/JadeRelics                            <- JadeRabbitContent
+d 3 com/brainlayers/content/jaderabbit/MidAutumnDebugItem                    <- JadeRabbitContent
+d 3 com/brainlayers/content/jaderabbit/MooncakeDrop                          <- JadeRabbitContent
+d 3 com/brainlayers/content/lasso/CowboyHatItem                              <- LassoContent
+d 3 com/brainlayers/content/lasso/CowboySpawnEggItem                         <- LassoContent
+d 3 com/brainlayers/content/lasso/LassoItem                                  <- LassoContent
+d 3 com/brainlayers/content/lasso/LassoManager                               <- LassoContent
+d 3 com/brainlayers/content/lasso/LassoPayloads                              <- LassoContent
+d 3 com/brainlayers/content/lasso/ThrownLasso                                <- LassoContent
+d 3 com/brainlayers/content/lightbulb/LightBulbEffects                       <- FreshLampTrading$Context
+d 3 com/brainlayers/content/meaningfurnace/MeaningFurnaceBlock               <- MeaningFurnaceContent
+d 3 com/brainlayers/content/meaningfurnace/MeaningFurnaceBlockEntity         <- MeaningFurnaceContent
+d 3 com/brainlayers/content/meaningfurnace/MeaningFurnaceMenu                <- MeaningFurnaceContent
+d 3 com/brainlayers/content/meaningfurnace/MeaningFurnaceRecipe              <- MeaningFurnaceContent
+d 3 com/brainlayers/content/meaningfurnace/MeaningFurnaceRecipe$Serializer   <- MeaningFurnaceContent
+d 3 com/brainlayers/content/outlawallay/OutlawAllay                          <- OutlawAllayContent
+d 3 com/brainlayers/content/outlawallay/OutlawAllayConversion                <- OutlawAllayContent
+d 3 com/brainlayers/content/piggyfurnace/PiggyFallingEntity                  <- PiggyFurnaceContent
+d 3 com/brainlayers/content/piggyfurnace/PiggyFurnaceBlock                   <- PiggyFurnaceContent
+d 3 com/brainlayers/content/piggyfurnace/PiggyFurnaceBlockEntity             <- PiggyFurnaceContent
+d 3 com/brainlayers/content/piggyfurnace/PiggyFurnaceMenu                    <- PiggyFurnaceContent
+d 3 com/brainlayers/content/piggyfurnace/PiggyFurnacePig                     <- PiggyFurnaceContent
+d 3 com/brainlayers/content/projector/InscribedRuneItem                      <- ProjectorContent
+d 3 com/brainlayers/content/projector/PortableProjectionPayloads             <- ProjectorContent
+d 3 com/brainlayers/content/projector/PortableProjectorData                  <- ProjectorContent
+d 3 com/brainlayers/content/projector/PortableProjectorItem                  <- ProjectorContent
+d 3 com/brainlayers/content/projector/PortableProjectorMenu                  <- ProjectorContent
+d 3 com/brainlayers/content/projector/ProjectionPayloads                     <- ProjectorContent
+d 3 com/brainlayers/content/projector/ProjectorBlock                         <- ProjectorContent
+d 3 com/brainlayers/content/projector/ProjectorBlockEntity                   <- ProjectorContent
+d 3 com/brainlayers/content/projector/ProjectorUpgradeItem                   <- ProjectorContent
+d 3 com/brainlayers/content/projector/ProjectorUpgradeItem$Kind              <- ProjectorContent
+d 3 com/brainlayers/content/projector/illager/ProjectionistContent           <- ProjectorContent
+d 3 com/brainlayers/content/ringtoss/RingGame                                <- RingContent
+d 3 com/brainlayers/content/ringtoss/RingItem                                <- LassoContent, RingContent
+d 3 com/brainlayers/content/ringtoss/RingPrizeEntity                         <- RingContent
+d 3 com/brainlayers/content/ringtoss/RingTableBlock                          <- RingContent
+d 3 com/brainlayers/content/ringtoss/RingTableBlockEntity                    <- RingContent
+d 3 com/brainlayers/content/ringtoss/RingTableMenu                           <- RingContent
+d 3 com/brainlayers/content/ringtoss/RingTrader                              <- RingContent
+d 3 com/brainlayers/content/ringtoss/ThrownRing                              <- RingContent
+d 3 com/brainlayers/content/snackcart/SnackCartBlock                         <- SnackCartContent
+d 3 com/brainlayers/content/snackcart/SnackCartBlockEntity                   <- SnackCartContent
+d 3 com/brainlayers/content/snackcart/SnackCartMenu                          <- SnackCartContent
+d 3 com/brainlayers/content/snackcart/SnackVendor                            <- SnackCartContent
+d 3 com/brainlayers/content/watergun/WaterGunItem                            <- EnergyContent
+d 3 com/brainlayers/content/watergun/WaterGunRefillRecipe                    <- EnergyContent
+d 4 com/brainlayers/LassoConfig                                              <- LassoManager
+d 4 com/brainlayers/content/BinocularsHelmetTooltipComponent                 <- WaterGunItem
+d 4 com/brainlayers/content/FurnaceAdvancements                              <- MeaningFurnaceBlockEntity
+d 4 com/brainlayers/content/PillowItem                                       <- PillowManager
+d 4 com/brainlayers/content/PillowManager$SmotherState                       <- PillowManager
+d 4 com/brainlayers/content/PillowPlanting                                   <- PillowBlockEntity, PillowManager
+d 4 com/brainlayers/content/amusement/AmusementSecurity$Offense              <- AmusementSecurity
+d 4 com/brainlayers/content/amusement/AmusementSecurity$OffenseKey           <- AmusementSecurity
+d 4 com/brainlayers/content/amusement/AmusementSecurity$Placement            <- AmusementSecurity
+d 4 com/brainlayers/content/amusement/AmusementSecurity$SecurityGoal         <- AmusementSecurity
+d 4 com/brainlayers/content/amusement/ParkData                               <- RingTrader, ParkNetwork, HandbookItem
+d 4 com/brainlayers/content/amusement/ParkData$Facility                      <- ParkNetwork, AmusementSecurity
+d 4 com/brainlayers/content/amusement/ParkData$Park                          <- ParkNetwork
+d 4 com/brainlayers/content/amusement/ParkNetwork$Action                     <- ParkNetwork
+d 4 com/brainlayers/content/amusement/ParkNetwork$Action$1                   <- ParkNetwork
+d 4 com/brainlayers/content/amusement/ParkNetwork$View                       <- ParkNetwork
+d 4 com/brainlayers/content/amusement/ParkNetwork$View$1                     <- ParkNetwork
+d 4 com/brainlayers/content/awards/AwardCeremonies                           <- AwardItem
+d 4 com/brainlayers/content/awards/AwardData                                 <- AwardMenu, AwardItem
+d 4 com/brainlayers/content/awards/AwardMenu$1                               <- AwardMenu
+d 4 com/brainlayers/content/awards/AwardMenu$2                               <- AwardMenu
+d 4 com/brainlayers/content/awards/AwardMenu$3                               <- AwardMenu
+d 4 com/brainlayers/content/energy/EnergyProgress                            <- EnergyDrinkItem
+d 4 com/brainlayers/content/forgetting/ForgettingManager                     <- ForgottenSpawns
+d 4 com/brainlayers/content/jaderabbit/GiantMooncake$1                       <- GiantMooncake
+d 4 com/brainlayers/content/jaderabbit/JadeFootBinding                       <- JadeRelics
+d 4 com/brainlayers/content/jaderabbit/JadeFootSmithingRecipe                <- JadeRelics
+d 4 com/brainlayers/content/jaderabbit/JadeFootSmithingRecipe$Serializer     <- JadeRelics
+d 4 com/brainlayers/content/jaderabbit/JadeRabbit$RabbitMoveControl          <- JadeRabbit
+d 4 com/brainlayers/content/jaderabbit/JadeRabbit$Shove                      <- JadeRabbit
+d 4 com/brainlayers/content/jaderabbit/JadeRabbitBalance                     <- GiantMooncake, JadeRabbit
+d 4 com/brainlayers/content/jaderabbit/JadeRabbitStatueBlock                 <- JadeRelics
+d 4 com/brainlayers/content/jaderabbit/JadeRabbitStatueBlockEntity           <- JadeRelics
+d 4 com/brainlayers/content/jaderabbit/JadeRelics$1                          <- JadeRelics
+d 4 com/brainlayers/content/jaderabbit/JadeUltimateEnchantment               <- JadeRelics
+d 4 com/brainlayers/content/jaderabbit/MidAutumnEvent                        <- JadeRabbit, MidAutumnDebugItem
+d 4 com/brainlayers/content/lasso/CowboyMobs                                 <- CowboySpawnEggItem
+d 4 com/brainlayers/content/lasso/LassoLeadDrag                              <- LassoManager
+d 4 com/brainlayers/content/lasso/LassoManager$Untie                         <- LassoManager
+d 4 com/brainlayers/content/lasso/LassoMobGoal                               <- ThrownLasso, LassoManager
+d 4 com/brainlayers/content/lasso/LassoPayloads$EscapeInput                  <- LassoPayloads
+d 4 com/brainlayers/content/lasso/LassoPayloads$EscapeProgress               <- LassoPayloads
+d 4 com/brainlayers/content/lasso/LassoPayloads$State                        <- LassoPayloads
+d 4 com/brainlayers/content/lasso/LassoPayloads$State$1                      <- LassoPayloads
+d 4 com/brainlayers/content/lasso/LassoPayloads$UntieInput                   <- LassoPayloads
+d 4 com/brainlayers/content/lasso/LassoPayloads$UntieInput$1                 <- LassoPayloads
+d 4 com/brainlayers/content/lasso/LassoPayloads$UntieVisual                  <- LassoPayloads
+d 4 com/brainlayers/content/lasso/LassoPayloads$UntieVisual$1                <- LassoPayloads
+d 4 com/brainlayers/content/lasso/LassoPlayerEscape                          <- LassoPayloads, LassoManager
+d 4 com/brainlayers/content/lasso/LassoRailImpact                            <- LassoManager
+d 4 com/brainlayers/content/lasso/LassoRescueGoal                            <- LassoPayloads, LassoManager
+d 4 com/brainlayers/content/lasso/LassoShieldBash                            <- LassoManager
+d 4 com/brainlayers/content/lasso/ThrownLasso$StruggleGoal                   <- ThrownLasso
+d 4 com/brainlayers/content/lightbulb/LightBulbBlock                         <- LightBulbEffects
+d 4 com/brainlayers/content/lightbulb/LightBulbBlockEntity                   <- LightBulbEffects
+d 4 com/brainlayers/content/lightbulb/LightBulbContent                       <- LightBulbEffects
+d 4 com/brainlayers/content/lightbulb/LightBulbEffects$1                     <- LightBulbEffects
+d 4 com/brainlayers/content/lightbulb/LightBulbEffects$Source                <- LightBulbEffects
+d 4 com/brainlayers/content/meaningfurnace/GaltonBoard                       <- MeaningFurnaceBlockEntity, MeaningFurnaceMenu
+d 4 com/brainlayers/content/meaningfurnace/MeaningFurnaceBlockEntity$1       <- MeaningFurnaceBlockEntity
+d 4 com/brainlayers/content/meaningfurnace/MeaningFurnaceMenu$1              <- MeaningFurnaceMenu
+d 4 com/brainlayers/content/meaningfurnace/MeaningFurnaceMenu$2              <- MeaningFurnaceMenu
+d 4 com/brainlayers/content/meaningfurnace/MeaningFurnaceMenu$3              <- MeaningFurnaceMenu
+d 4 com/brainlayers/content/outlawallay/OutlawAllay$1                        <- OutlawAllay
+d 4 com/brainlayers/content/outlawallay/OutlawAllayConfig                    <- OutlawAllayConversion
+d 4 com/brainlayers/content/outlawallay/OutlawAllayConversion$Access         <- OutlawAllayConversion
+d 4 com/brainlayers/content/outlawallay/OutlawAllayConversion$State          <- OutlawAllayConversion
+d 4 com/brainlayers/content/outlawallay/OutlawAllayHeads                     <- OutlawAllay
+d 4 com/brainlayers/content/outlawallay/OutlawAllayHunting                   <- OutlawAllay
+d 4 com/brainlayers/content/outlawallay/OutlawAllayMining                    <- OutlawAllay
+d 4 com/brainlayers/content/outlawallay/OutlawAllayMusic                     <- OutlawAllay
+d 4 com/brainlayers/content/outlawallay/OutlawAllaySupplies                  <- OutlawAllay
+d 4 com/brainlayers/content/outlawallay/OutlawAllaySupplies$Source           <- OutlawAllay
+d 4 com/brainlayers/content/piggyfurnace/PiggyFamilyData                     <- PiggyFurnaceBlockEntity, PiggyFallingEntity
+d 4 com/brainlayers/content/piggyfurnace/PiggyFurnaceBlockEntity$1           <- PiggyFurnaceBlockEntity
+d 4 com/brainlayers/content/piggyfurnace/PiggyFurnaceMenu$1                  <- PiggyFurnaceMenu
+d 4 com/brainlayers/content/piggyfurnace/PiggyFurnaceMenu$2                  <- PiggyFurnaceMenu
+d 4 com/brainlayers/content/projector/BossSoul                               <- ProjectorBlockEntity
+d 4 com/brainlayers/content/projector/PortableProjectionManager              <- PortableProjectorMenu, PortableProjectorItem
+d 4 com/brainlayers/content/projector/PortableProjectionPayloads$Appearance  <- PortableProjectionPayloads
+d 4 com/brainlayers/content/projector/PortableProjectionPayloads$Beam        <- PortableProjectionPayloads
+d 4 com/brainlayers/content/projector/PortableProjectorData$1                <- PortableProjectorData
+d 4 com/brainlayers/content/projector/PortableProjectorData$1Node            <- PortableProjectorData
+d 4 com/brainlayers/content/projector/PortableProjectorMenu$1                <- PortableProjectorMenu
+d 4 com/brainlayers/content/projector/PortableProjectorMenu$2                <- PortableProjectorMenu
+d 4 com/brainlayers/content/projector/PortableProjectorMenu$3                <- PortableProjectorMenu
+d 4 com/brainlayers/content/projector/ProjectionEvents                       <- PiggyFurnacePig, ProjectionPayloads, ProjectorBlockEntity
+d 4 com/brainlayers/content/projector/ProjectionOptions                      <- ProjectorBlock, ProjectorBlockEntity, PortableProjectorData
+d 4 com/brainlayers/content/projector/ProjectionPayloads$Capture             <- ProjectionPayloads
+d 4 com/brainlayers/content/projector/ProjectionPayloads$State               <- ProjectionPayloads
+d 4 com/brainlayers/content/projector/ProjectorBlockEntity$1                 <- ProjectorBlockEntity
+d 4 com/brainlayers/content/projector/ProjectorLedger                        <- ProjectorBlockEntity
+d 4 com/brainlayers/content/projector/RuneData                               <- ProjectorBlock, PortableProjectorMenu, ProjectorBlockEntity
+d 4 com/brainlayers/content/projector/RunePreview                            <- InscribedRuneItem
+d 4 com/brainlayers/content/projector/illager/Projectionist                  <- ProjectionistContent
+d 4 com/brainlayers/content/ringtoss/RingData                                <- RingGame, RingItem
+d 4 com/brainlayers/content/ringtoss/RingMerchantMenu                        <- RingTrader
+d 4 com/brainlayers/content/ringtoss/RingOffer                               <- RingTrader, SnackVendor
+d 4 com/brainlayers/content/ringtoss/RingTableBlockEntity$WinWindow          <- RingTableBlockEntity
+d 4 com/brainlayers/content/ringtoss/RingTableMenu$1                         <- RingTableMenu
+d 4 com/brainlayers/content/ringtoss/RingTableMenu$2                         <- RingTableMenu
+d 4 com/brainlayers/content/ringtoss/RingTableMenu$3                         <- RingTableMenu
+d 4 com/brainlayers/content/ringtoss/RingTrader$RefillJob                    <- RingTrader
+d 4 com/brainlayers/content/ringtoss/RingTrader$ServiceGoal                  <- RingTrader
+d 4 com/brainlayers/content/snackcart/SnackCartMenu$1                        <- SnackCartMenu
+d 4 com/brainlayers/content/snackcart/SnackVendor$CartHomeGoal               <- SnackVendor
+d 4 com/brainlayers/content/watergun/WaterGunItem$EffectKey                  <- WaterGunItem
+d 4 com/brainlayers/content/watergun/WaterJetTrace                           <- WaterGunItem
+d 4 com/brainlayers/content/watergun/WaterJetTrace$Trace                     <- WaterGunItem
+d 4 com/brainlayers/network/AwardPayloads                                    <- AwardItem, AwardDisplayEntity
+d 4 com/brainlayers/network/BrainlayersNetwork                               <- PillowManager
+d 5 com/brainlayers/AwardConfig                                              <- AwardCeremonies
+d 5 com/brainlayers/LassoConfig$ListMode                                     <- LassoConfig
+d 5 com/brainlayers/ScaryFurnaceConfig                                       <- LassoConfig
+d 5 com/brainlayers/content/BinocularsHelmetUpgrade                          <- BinocularsHelmetTooltipComponent
+d 5 com/brainlayers/content/DeskSleepManager                                 <- BrainlayersNetwork
+d 5 com/brainlayers/content/GingerItem                                       <- BrainlayersNetwork
+d 5 com/brainlayers/content/UreaBagManager                                   <- RuneData
+d 5 com/brainlayers/content/amusement/ParkData$Guard                         <- ParkData
+d 5 com/brainlayers/content/amusement/ParkData$Policy                        <- ParkData
+d 5 com/brainlayers/content/amusement/ParkData$Profile                       <- ParkData
+d 5 com/brainlayers/content/awards/AwardCeremonies$Ceremony                  <- AwardCeremonies
+d 5 com/brainlayers/content/awards/AwardCeremonies$Offer                     <- AwardCeremonies
+d 5 com/brainlayers/content/awards/AwardProgress                             <- AwardCeremonies
+d 5 com/brainlayers/content/forgetting/ForgettingConsequences                <- ForgettingManager
+d 5 com/brainlayers/content/forgetting/ForgettingMentions                    <- ForgettingManager
+d 5 com/brainlayers/content/gum/GumPackets                                   <- BrainlayersNetwork
+d 5 com/brainlayers/content/jaderabbit/JadeFootSmithingRecipe$Serializer$1   <- JadeFootSmithingRecipe$Serializer, JadeFootSmithingRecipe
+d 5 com/brainlayers/content/jaderabbit/JadeRabbitAdvancements                <- MidAutumnEvent
+d 5 com/brainlayers/content/jaderabbit/JadeUltimateEnchantment$MiningBatch   <- JadeUltimateEnchantment
+d 5 com/brainlayers/content/jaderabbit/MidAutumnCalendar                     <- MidAutumnEvent
+d 5 com/brainlayers/content/jaderabbit/MidAutumnMoon                         <- MidAutumnEvent
+d 5 com/brainlayers/content/jaderabbit/MidAutumnSavedData                    <- MidAutumnEvent
+d 5 com/brainlayers/content/lasso/CowboyMobs$RideGoal                        <- CowboyMobs
+d 5 com/brainlayers/content/lasso/LassoLeadDrag$TeleportGate                 <- LassoLeadDrag
+d 5 com/brainlayers/content/lasso/LassoPlayerEscape$Attempt                  <- LassoPlayerEscape
+d 5 com/brainlayers/content/lasso/LassoRailImpact$Pass                       <- LassoRailImpact
+d 5 com/brainlayers/content/lasso/LassoShieldBash$Push                       <- LassoShieldBash
+d 5 com/brainlayers/content/lightbulb/LightBulbBlock$1                       <- LightBulbBlock
+d 5 com/brainlayers/content/lightbulb/LightBulbItem                          <- LightBulbBlockEntity, LightBulbContent
+d 5 com/brainlayers/content/lightbulb/LightBulbPower                         <- LightBulbBlock
+d 5 com/brainlayers/content/lightbulb/LightBulbProjectile                    <- LightBulbContent
+d 5 com/brainlayers/content/lightbulb/MouthLightBlock                        <- LightBulbContent
+d 5 com/brainlayers/content/meaningfurnace/GaltonBoard$Point                 <- GaltonBoard
+d 5 com/brainlayers/content/outlawallay/OutlawAllayContainerVisits           <- OutlawAllaySupplies
+d 5 com/brainlayers/content/outlawallay/OutlawAllayHeadlessPayload           <- OutlawAllayHeads
+d 5 com/brainlayers/content/outlawallay/OutlawAllayMusic$Ejection            <- OutlawAllayMusic
+d 5 com/brainlayers/content/outlawallay/OutlawAllayMusic$State               <- OutlawAllayMusic
+d 5 com/brainlayers/content/projector/PortableProjectionManager$Charging     <- PortableProjectionManager
+d 5 com/brainlayers/content/projector/PortableProjectionManager$Session      <- PortableProjectionManager
+d 5 com/brainlayers/content/projector/ProjectionEvents$Capture               <- ProjectionEvents
+d 5 com/brainlayers/content/projector/ProjectionInheritance                  <- ProjectionEvents
+d 5 com/brainlayers/content/projector/RuneData$Node                          <- RuneData
+d 5 com/brainlayers/content/projector/SelfProjectionManager                  <- Projectionist, PortableProjectionManager
+d 5 com/brainlayers/content/projector/illager/ProjectionGuidanceGoal         <- Projectionist, ProjectionEvents
+d 5 com/brainlayers/content/projector/illager/ProjectionSpawnPool            <- Projectionist
+d 5 com/brainlayers/content/projector/illager/Projectionist$ProjectionCombatGoal <- Projectionist
+d 5 com/brainlayers/content/projector/illager/ProjectionistHealthCap         <- Projectionist, ProjectionEvents
+d 5 com/brainlayers/content/ringtoss/RingMerchantMenu$1                      <- RingMerchantMenu
+d 5 com/brainlayers/network/AwardPayloads$GiftAction                         <- AwardPayloads
+d 5 com/brainlayers/network/AwardPayloads$GiftAction$1                       <- AwardPayloads
+d 5 com/brainlayers/network/AwardPayloads$Scene                              <- AwardPayloads, AwardCeremonies
+d 5 com/brainlayers/network/AwardPayloads$Scene$1                            <- AwardPayloads
+d 5 com/brainlayers/network/AwardPayloads$Select                             <- AwardPayloads
+d 5 com/brainlayers/network/AwardPayloads$Select$1                           <- AwardPayloads
+d 5 com/brainlayers/network/BinocularZoomPayload                             <- BrainlayersNetwork
+d 5 com/brainlayers/network/BinocularsDistanceSharePayload                   <- BrainlayersNetwork
+d 5 com/brainlayers/network/BinocularsHelmetTogglePayload                    <- BrainlayersNetwork
+d 5 com/brainlayers/network/BinocularsHelmetZoomPayload                      <- BrainlayersNetwork
+d 5 com/brainlayers/network/BrainlayersNetwork$ClientboundBedPillowPayload   <- BrainlayersNetwork
+d 5 com/brainlayers/network/BrainlayersNetwork$ClientboundBedPillowPayload$1 <- BrainlayersNetwork
+d 5 com/brainlayers/network/BrainlayersNetwork$ClientboundCamouflageSyncPayload <- BrainlayersNetwork
+d 5 com/brainlayers/network/BrainlayersNetwork$ClientboundCamouflageSyncPayload$1 <- BrainlayersNetwork
+d 5 com/brainlayers/network/BrainlayersNetwork$ClientboundCarriedUreaBagPayload <- BrainlayersNetwork
+d 5 com/brainlayers/network/BrainlayersNetwork$ClientboundChalkDrawingPayload <- BrainlayersNetwork
+d 5 com/brainlayers/network/BrainlayersNetwork$ClientboundChalkDrawingPayload$1 <- BrainlayersNetwork
+d 5 com/brainlayers/network/BrainlayersNetwork$ClientboundChalkEntityMarkPayload <- BrainlayersNetwork
+d 5 com/brainlayers/network/BrainlayersNetwork$ClientboundChalkEntityMarkPayload$1 <- BrainlayersNetwork
+d 5 com/brainlayers/network/BrainlayersNetwork$ClientboundContainedUreaBagPayload <- BrainlayersNetwork
+d 5 com/brainlayers/network/BrainlayersNetwork$ClientboundDeskSleepPayload   <- BrainlayersNetwork
+d 5 com/brainlayers/network/BrainlayersNetwork$ClientboundDisguisedItemEntityPayload <- BrainlayersNetwork
+d 5 com/brainlayers/network/BrainlayersNetwork$ClientboundFootprintOverlayPayload <- BrainlayersNetwork
+d 5 com/brainlayers/network/BrainlayersNetwork$ClientboundMelodicaTonePayload <- BrainlayersNetwork
+d 5 com/brainlayers/network/BrainlayersNetwork$ClientboundMelodicaTonePayload$1 <- BrainlayersNetwork
+d 5 com/brainlayers/network/BrainlayersNetwork$ClientboundOpenStatisticsTheoryPayload <- BrainlayersNetwork
+d 5 com/brainlayers/network/BrainlayersNetwork$ClientboundOpenStatisticsTheoryPayload$1 <- BrainlayersNetwork
+d 5 com/brainlayers/network/BrainlayersNetwork$ClientboundStiffNeckPayload   <- BrainlayersNetwork
+d 5 com/brainlayers/network/BrainlayersNetwork$ClientboundTopificationPayload <- BrainlayersNetwork
+d 5 com/brainlayers/network/BrainlayersNetwork$ClientboundTransientStateResetPayload <- BrainlayersNetwork
+d 5 com/brainlayers/network/BrainlayersNetwork$ClientboundTransientStateResetPayload$1 <- BrainlayersNetwork
+d 5 com/brainlayers/network/BrainlayersNetwork$ServerboundChalkDrawPayload   <- BrainlayersNetwork
+d 5 com/brainlayers/network/BrainlayersNetwork$ServerboundChalkDrawPayload$1 <- BrainlayersNetwork
+d 5 com/brainlayers/network/BrainlayersNetwork$ServerboundChalkSelectPayload <- BrainlayersNetwork
+d 5 com/brainlayers/network/BrainlayersNetwork$ServerboundCompletePastMelodyPayload <- BrainlayersNetwork
+d 5 com/brainlayers/network/BrainlayersNetwork$ServerboundPackUreaBagPayload <- BrainlayersNetwork
+d 5 com/brainlayers/network/BrainlayersNetwork$ServerboundPackUreaBagPayload$1 <- BrainlayersNetwork
+d 5 com/brainlayers/network/BrainlayersNetwork$ServerboundPlayMelodicaNotePayload <- BrainlayersNetwork
+d 5 com/brainlayers/network/BrainlayersNetwork$ServerboundSetStatisticsTheoryUidPayload <- BrainlayersNetwork
+d 5 com/brainlayers/network/BrainlayersNetwork$ServerboundSetStatisticsTheoryUidPayload$1 <- BrainlayersNetwork
+d 5 com/brainlayers/network/BrainlayersNetwork$ServerboundStartDeskSleepPayload <- BrainlayersNetwork
+d 5 com/brainlayers/network/BrainlayersNetwork$ServerboundStartDeskSleepPayload$1 <- BrainlayersNetwork
+d 5 com/brainlayers/network/BrainlayersNetwork$ServerboundStopDeskSleepPayload <- BrainlayersNetwork
+d 5 com/brainlayers/network/BrainlayersNetwork$ServerboundStopMelodicaPayload <- BrainlayersNetwork
+d 5 com/brainlayers/network/BrainlayersNetwork$ServerboundSwingLeatherWhipPayload <- BrainlayersNetwork
+d 5 com/brainlayers/network/BrainlayersNetwork$ServerboundThrowChalkPayload  <- BrainlayersNetwork
+d 5 com/brainlayers/network/BrainlayersNetwork$ServerboundThrowUreaBagPayload <- BrainlayersNetwork
+d 5 com/brainlayers/network/BrainlayersNetwork$ServerboundUreaBagStrugglePayload <- BrainlayersNetwork
+d 5 com/brainlayers/network/ForgettingActivationPayload                      <- ForgettingManager, BrainlayersNetwork
+d 5 com/brainlayers/network/ForgettingPayload                                <- ForgettingManager, BrainlayersNetwork
+d 5 com/brainlayers/network/MidAutumnPayload                                 <- BrainlayersNetwork, MidAutumnEvent
+d 5 com/brainlayers/network/PencilEditPayload                                <- BrainlayersNetwork
+d 6 com/brainlayers/AwardConfig$ListMode                                     <- AwardConfig
+d 6 com/brainlayers/ScaryFurnaceConfig$ListMode                              <- ScaryFurnaceConfig
+d 6 com/brainlayers/content/BinocularsHelmetItem                             <- BinocularsHelmetTogglePayload, BinocularsHelmetZoomPayload, BinocularsDistanceSharePayload
+d 6 com/brainlayers/content/BinocularsHelmetServerEffects                    <- BinocularsHelmetTogglePayload
+d 6 com/brainlayers/content/BinocularsItem                                   <- BinocularZoomPayload, BinocularsHelmetZoomPayload
+d 6 com/brainlayers/content/CamouflageManager                                <- BrainlayersNetwork$ClientboundCamouflageSyncPayload, BrainlayersNetwork$ClientboundDisguisedItemEntityPayload
+d 6 com/brainlayers/content/ChalkBoxItem                                     <- BrainlayersNetwork$ServerboundChalkSelectPayload, BrainlayersNetwork$ServerboundThrowChalkPayload
+d 6 com/brainlayers/content/ChalkDrawingManager                              <- BrainlayersNetwork$ServerboundChalkDrawPayload
+d 6 com/brainlayers/content/LeatherWhipItem                                  <- BrainlayersNetwork$ServerboundSwingLeatherWhipPayload
+d 6 com/brainlayers/content/PastMelodyManager                                <- BrainlayersNetwork$ServerboundStopMelodicaPayload, BrainlayersNetwork$ServerboundCompletePastMelodyPayload
+d 6 com/brainlayers/content/RecordBreadManager                               <- BrainlayersNetwork$ServerboundPlayMelodicaNotePayload, BrainlayersNetwork$ServerboundStopMelodicaPayload
+d 6 com/brainlayers/content/SchoolChairBlock                                 <- DeskSleepManager
+d 6 com/brainlayers/content/SchoolChairManager                               <- DeskSleepManager
+d 6 com/brainlayers/content/SchoolDeskBlockEntity                            <- DeskSleepManager
+d 6 com/brainlayers/content/StatisticsTheoryBlockEntity                      <- BrainlayersNetwork$ServerboundSetStatisticsTheoryUidPayload
+d 6 com/brainlayers/content/ThrownChalk                                      <- BrainlayersNetwork$ServerboundThrowChalkPayload
+d 6 com/brainlayers/content/UreaBagBlock                                     <- UreaBagManager
+d 6 com/brainlayers/content/UreaBagBlockEntity                               <- UreaBagManager, BrainlayersNetwork$ServerboundPackUreaBagPayload
+d 6 com/brainlayers/content/UreaBagManager$CarriedBag                        <- UreaBagManager
+d 6 com/brainlayers/content/drinkalias/effects/DrinkTimedPerks               <- DeskSleepManager
+d 6 com/brainlayers/content/gum/GumAnchor                                    <- GumPackets
+d 6 com/brainlayers/content/gum/GumLine                                      <- GumPackets
+d 6 com/brainlayers/content/gum/GumLoot                                      <- GumPackets
+d 6 com/brainlayers/content/gum/GumOffering                                  <- GumPackets
+d 6 com/brainlayers/content/gum/GumPackets$Line                              <- GumPackets
+d 6 com/brainlayers/content/gum/GumPackets$Peel                              <- GumPackets
+d 6 com/brainlayers/content/gum/GumPackets$Stick                             <- GumPackets
+d 6 com/brainlayers/content/gum/GumPackets$Stop                              <- GumPackets
+d 6 com/brainlayers/content/gum/GumPackets$Take                              <- GumPackets
+d 6 com/brainlayers/content/gum/StickyGum                                    <- GumPackets
+d 6 com/brainlayers/content/lightbulb/DaylightLampSleep                      <- DeskSleepManager
+d 6 com/brainlayers/content/lightbulb/LightBulbAdvancements                  <- LightBulbItem
+d 6 com/brainlayers/content/outlawallay/OutlawAllayHeadlessPayload$State     <- OutlawAllayHeadlessPayload
+d 6 com/brainlayers/content/outlawallay/OutlawAllayHeadlessPayload$State$1   <- OutlawAllayHeadlessPayload
+d 6 com/brainlayers/content/pencil/RocketPencil                              <- PencilEditPayload
+d 6 com/brainlayers/content/projector/ProjectionInheritance$1                <- ProjectionInheritance
+d 6 com/brainlayers/content/projector/SelfProjectionManager$Appearance       <- SelfProjectionManager
+d 6 com/brainlayers/content/projector/illager/ProjectionistHealthCap$1       <- ProjectionistHealthCap
+d 6 com/brainlayers/mixin/OutlawContainerCounterAccess                       <- OutlawAllayContainerVisits
+d 6 com/brainlayers/network/BinocularZoomPayload$1                           <- BinocularZoomPayload
+d 6 com/brainlayers/network/BinocularsDistanceSharePayload$1                 <- BinocularsDistanceSharePayload
+d 6 com/brainlayers/network/BinocularsHelmetZoomPayload$1                    <- BinocularsHelmetZoomPayload
+d 6 com/brainlayers/network/ClientPayloadDispatcher                          <- BrainlayersNetwork$ClientboundContainedUreaBagPayload, BrainlayersNetwork$ClientboundBedPillowPayload, BrainlayersNetwork$ClientboundTransientStateResetPayload
+d 6 com/brainlayers/network/ForgettingActivationPayload$1                    <- ForgettingActivationPayload
+d 6 com/brainlayers/network/ForgettingPayload$1                              <- ForgettingPayload
+d 6 com/brainlayers/network/MidAutumnPayload$1                               <- MidAutumnPayload
+d 6 com/brainlayers/network/PencilEditPayload$1                              <- PencilEditPayload
+d 7 com/brainlayers/content/BinocularsItem$1                                 <- BinocularsItem
+d 7 com/brainlayers/content/CamouflageManager$CamouflageState                <- CamouflageManager
+d 7 com/brainlayers/content/ChalkBoxItem$1                                   <- ChalkBoxItem
+d 7 com/brainlayers/content/ChalkBoxTooltipComponent                         <- ChalkBoxItem
+d 7 com/brainlayers/content/ChalkCombatManager                               <- ThrownChalk
+d 7 com/brainlayers/content/ChalkDrawingManager$StrokePoint                  <- ChalkDrawingManager
+d 7 com/brainlayers/content/ChalkDrawingSavedData                            <- ChalkDrawingManager
+d 7 com/brainlayers/content/ChalkDrawingSavedData$FaceKey                    <- ChalkDrawingManager
+d 7 com/brainlayers/content/MusicSheetItem                                   <- PastMelodyManager
+d 7 com/brainlayers/content/RecordBreadItem                                  <- RecordBreadManager
+d 7 com/brainlayers/content/RecordBreadManager$PlaybackSession               <- RecordBreadManager
+d 7 com/brainlayers/content/RecordBreadManager$RecordingKey                  <- RecordBreadManager
+d 7 com/brainlayers/content/RecordBreadManager$RecordingSession              <- RecordBreadManager
+d 7 com/brainlayers/content/RecordBreadManager$ToneState                     <- RecordBreadManager
+d 7 com/brainlayers/content/SchoolChairBlock$1                               <- SchoolChairBlock
+d 7 com/brainlayers/content/SchoolDeskBlock                                  <- SchoolDeskBlockEntity
+d 7 com/brainlayers/content/SchoolDeskBlockEntity$BookStack                  <- SchoolDeskBlockEntity
+d 7 com/brainlayers/content/SchoolDeskBlockEntity$BookStack$1                <- SchoolDeskBlockEntity
+d 7 com/brainlayers/content/SchoolDeskBlockEntity$BookStack$2                <- SchoolDeskBlockEntity
+d 7 com/brainlayers/content/SchoolDeskBlockEntity$BookStack$3                <- SchoolDeskBlockEntity
+d 7 com/brainlayers/content/SchoolDeskBlockEntity$BookStack$4                <- SchoolDeskBlockEntity
+d 7 com/brainlayers/content/SchoolDeskBlockEntity$BookStack$5                <- SchoolDeskBlockEntity
+d 7 com/brainlayers/content/SchoolDeskBlockEntity$BookStack$AlarmTone        <- SchoolDeskBlockEntity
+d 7 com/brainlayers/content/SchoolDeskBlockEntity$DeskEnchantment            <- SchoolDeskBlockEntity
+d 7 com/brainlayers/content/SchoolDeskBlockEntity$ListBackedContainer        <- SchoolDeskBlockEntity
+d 7 com/brainlayers/content/SchoolDeskBlockEntity$SurfacePanel               <- SchoolDeskBlockEntity
+d 7 com/brainlayers/content/SchoolDeskMenu                                   <- SchoolDeskBlockEntity
+d 7 com/brainlayers/content/StatisticsTheoryManager                          <- StatisticsTheoryBlockEntity
+d 7 com/brainlayers/content/ToyTopEntity                                     <- LeatherWhipItem
+d 7 com/brainlayers/content/drinkalias/DrinkAliasViews                       <- DrinkTimedPerks
+d 7 com/brainlayers/content/drinkalias/DrinkAliasViews$View                  <- DrinkTimedPerks
+d 7 com/brainlayers/content/drinkalias/DrinkEndorsement                      <- DrinkTimedPerks
+d 7 com/brainlayers/content/drinkalias/DrinkEndorsementData                  <- DrinkTimedPerks
+d 7 com/brainlayers/content/drinkalias/DrinkEndorsementData$Profile          <- DrinkTimedPerks
+d 7 com/brainlayers/content/drinkalias/effects/DrinkEligibility              <- DrinkTimedPerks
+d 7 com/brainlayers/content/gum/BoundLoot                                    <- GumLoot
+d 7 com/brainlayers/content/gum/GumArmorContacts                             <- GumLine, GumLoot, StickyGum
+d 7 com/brainlayers/content/gum/GumCapacity                                  <- GumLine, StickyGum
+d 7 com/brainlayers/content/gum/GumItems                                     <- GumOffering
+d 7 com/brainlayers/content/gum/GumItems$Box                                 <- GumOffering
+d 7 com/brainlayers/content/gum/GumLiquid                                    <- GumLine, GumLoot, StickyGum
+d 7 com/brainlayers/content/gum/GumOffering$Held                             <- GumOffering
+d 7 com/brainlayers/content/gum/GumVolley                                    <- GumLine, GumLoot, StickyGum
+d 7 com/brainlayers/content/gum/OfferState                                   <- GumOffering
+d 7 com/brainlayers/content/pencil/PencilCombat                              <- RocketPencil
+d 7 com/brainlayers/content/pencil/PencilRepairRecipe                        <- RocketPencil
+d 7 com/brainlayers/content/pencil/RocketPencil$Layout                       <- RocketPencil
+d 7 com/brainlayers/content/pencil/RocketPencil$Part                         <- RocketPencil
+d 7 com/brainlayers/content/pencil/RocketPencil$Shape                        <- RocketPencil
+d 8 com/brainlayers/client/BinocularsRenderer                                <- BinocularsItem$1
+d 8 com/brainlayers/content/SchoolDeskBlock$1                                <- SchoolDeskBlock
+d 8 com/brainlayers/content/SchoolDeskMenu$ClientData                        <- SchoolDeskMenu
+d 8 com/brainlayers/content/SchoolDeskMenu$HideableResultSlot                <- SchoolDeskMenu
+d 8 com/brainlayers/content/SchoolDeskMenu$HideableSlot                      <- SchoolDeskMenu
+d 8 com/brainlayers/content/SchoolDeskMenu$StorageSlot                       <- SchoolDeskMenu
+d 8 com/brainlayers/content/SchoolDeskMenu$SurfacePanelSlot                  <- SchoolDeskMenu
+d 8 com/brainlayers/content/SchoolDeskVirtualMenus                           <- SchoolDeskBlock
+d 8 com/brainlayers/content/SchoolDeskVirtualMenus$Anvil                     <- SchoolDeskBlock
+d 8 com/brainlayers/content/SchoolDeskVirtualMenus$BlastFurnace              <- SchoolDeskBlock
+d 8 com/brainlayers/content/SchoolDeskVirtualMenus$BrewingStand              <- SchoolDeskBlock
+d 8 com/brainlayers/content/SchoolDeskVirtualMenus$Crafting                  <- SchoolDeskBlock
+d 8 com/brainlayers/content/SchoolDeskVirtualMenus$Enchantment               <- SchoolDeskBlock
+d 8 com/brainlayers/content/SchoolDeskVirtualMenus$Furnace                   <- SchoolDeskBlock
+d 8 com/brainlayers/content/SchoolDeskVirtualMenus$Grindstone                <- SchoolDeskBlock
+d 8 com/brainlayers/content/SchoolDeskVirtualMenus$Loom                      <- SchoolDeskBlock
+d 8 com/brainlayers/content/SchoolDeskVirtualMenus$Smithing                  <- SchoolDeskBlock
+d 8 com/brainlayers/content/SchoolDeskVirtualMenus$Smoker                    <- SchoolDeskBlock
+d 8 com/brainlayers/content/SchoolDeskVirtualMenus$Stonecutter               <- SchoolDeskBlock
+d 8 com/brainlayers/content/SchoolDeskVirtualMenus$Storage                   <- SchoolDeskBlock
+d 8 com/brainlayers/content/ToyTopItem                                       <- ToyTopEntity
+d 8 com/brainlayers/content/drinkalias/DrinkAliasNetwork                     <- DrinkEndorsement
+d 8 com/brainlayers/content/drinkalias/DrinkAliasNetwork$State               <- DrinkEndorsement
+d 8 com/brainlayers/content/drinkalias/DrinkCouponMenu                       <- DrinkEndorsement
+d 8 com/brainlayers/content/drinkalias/DrinkMilestones                       <- DrinkEndorsement
+d 8 com/brainlayers/content/drinkalias/DrinkPerks                            <- DrinkEndorsementData
+d 8 com/brainlayers/content/gum/GumArmor                                     <- GumArmorContacts
+d 8 com/brainlayers/content/gum/GumArmorContacts$Band                        <- GumArmorContacts
+d 8 com/brainlayers/content/gum/GumArmorContacts$Contact                     <- GumArmorContacts
+d 8 com/brainlayers/content/gum/GumItems$Chewed                              <- GumItems
+d 8 com/brainlayers/content/gum/GumItems$Strip                               <- GumItems
+d 8 com/brainlayers/content/pencil/PencilCombat$Footprint                    <- PencilCombat
+d 8 com/brainlayers/content/pencil/PencilCombat$Swing                        <- PencilCombat
+d 9 com/brainlayers/DrinkPerksConfig                                         <- DrinkAliasNetwork, DrinkPerks
+d 9 com/brainlayers/content/SchoolDeskVirtualMenus$NoDeskStorageSlot         <- SchoolDeskVirtualMenus$Storage, SchoolDeskVirtualMenus
+d 9 com/brainlayers/content/drinkalias/DrinkAliasNetwork$Edit                <- DrinkAliasNetwork
+d 9 com/brainlayers/content/drinkalias/DrinkAliasNetwork$MenuState           <- DrinkCouponMenu, DrinkAliasNetwork
+d 9 com/brainlayers/content/drinkalias/DrinkAliasNetwork$Milestone           <- DrinkMilestones, DrinkAliasNetwork
+d 9 com/brainlayers/content/drinkalias/DrinkAliasNetwork$Rescue              <- DrinkAliasNetwork
+d 9 com/brainlayers/content/drinkalias/DrinkCouponMenu$1                     <- DrinkCouponMenu
+d 9 com/brainlayers/content/drinkalias/DrinkEndorsementContent               <- DrinkCouponMenu
+d 9 com/brainlayers/content/drinkalias/effects/CouponState                   <- DrinkCouponMenu
+d10 com/brainlayers/content/drinkalias/DrinkCouponItem                       <- DrinkEndorsementContent
+d10 com/brainlayers/content/drinkalias/DrinkCouponRecipe                     <- DrinkEndorsementContent
+d10 com/brainlayers/content/drinkalias/DrinkCouponRecipe$Serializer          <- DrinkEndorsementContent
+d10 com/brainlayers/content/drinkalias/DrinkEndorsementContent$1             <- DrinkEndorsementContent
+d10 com/brainlayers/content/drinkalias/effects/DrinkDilutionRecipe           <- DrinkEndorsementContent
+d10 com/brainlayers/content/drinkalias/effects/DrinkPortions                 <- CouponState
+d11 com/brainlayers/content/drinkalias/DrinkCraftingContext                  <- DrinkCouponRecipe
