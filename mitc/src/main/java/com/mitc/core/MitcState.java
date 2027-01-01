@@ -45,6 +45,8 @@ public class MitcState extends SavedData {
     private final List<EngineInstance> instances = new ArrayList<>();
     private int nextEngineId = 1;
     private int arrivalDay = -1;
+    /** 抵达后是否已把视觉时间切回白天（一次性）。 */
+    private boolean arrivalClockApplied;
     private int explodedEngines;
     private String failReason = "";
 
@@ -76,6 +78,7 @@ public class MitcState extends SavedData {
             s.explosionDay[i] = i < x.length ? x[i] : 0;
         }
         s.arrivalDay = tag.contains("arrival_day") ? tag.getInt("arrival_day") : -1;
+        s.arrivalClockApplied = tag.getBoolean("arrival_clock_applied");
         s.explodedEngines = tag.getInt("exploded_engines");
         s.failReason = tag.getString("fail_reason");
         ListTag instList = tag.getList("instances", Tag.TAG_COMPOUND);
@@ -104,6 +107,7 @@ public class MitcState extends SavedData {
         tag.putIntArray("overloaded", overloaded.clone());
         tag.putIntArray("explosion_day", explosionDay.clone());
         tag.putInt("arrival_day", arrivalDay);
+        tag.putBoolean("arrival_clock_applied", arrivalClockApplied);
         tag.putInt("exploded_engines", explodedEngines);
         tag.putString("fail_reason", failReason == null ? "" : failReason);
         ListTag instList = new ListTag();
@@ -231,6 +235,14 @@ public class MitcState extends SavedData {
 
     public int getArrivalDay() {
         return arrivalDay;
+    }
+
+    public boolean isArrivalClockApplied() {
+        return arrivalClockApplied;
+    }
+
+    public void setArrivalClockApplied(boolean arrivalClockApplied) {
+        this.arrivalClockApplied = arrivalClockApplied;
     }
 
     public void setArrivalDay(int arrivalDay) {

@@ -88,7 +88,7 @@ public final class MitcCommands {
     private static int status(CommandSourceStack src) {
         MitcState s = state(src);
         ServerLevel overworld = src.getServer().overworld();
-        int worldDay = overworld == null ? 0 : (int) (overworld.getDayTime() / 24000L);
+        int worldDay = overworld == null ? 0 : (int) (overworld.getGameTime() / 24000L);
         reply(src, String.format("§6[MITC]§r 世界日=%d（模组日=%d） 阶段=%s%s",
                 worldDay, s.getDay(), phaseName(s.getPhase()),
                 s.getPhase() == Phase.FAILED && !s.getFailReason().isEmpty() ? " 原因：" + s.getFailReason() : ""));
@@ -291,7 +291,7 @@ public final class MitcCommands {
     private static int reset(CommandSourceStack src) {
         MitcState s = state(src);
         MinecraftServer server = src.getServer();
-        int worldDay = server.overworld() == null ? 0 : (int) (server.overworld().getDayTime() / 24000L);
+        int worldDay = server.overworld() == null ? 0 : (int) (server.overworld().getGameTime() / 24000L);
         s.setDay(worldDay);
         s.setInitialized(true);
         s.setMove(0.0);
@@ -304,6 +304,7 @@ public final class MitcCommands {
         s.setSurvivedFlash(false);
         s.setOverloadUsed(false);
         s.setArrivalDay(-1);
+        s.setArrivalClockApplied(false);
         s.setFailReason("");
         for (int i = 0; i < MitcState.TIERS; i++) {
             s.setEngine(i, 0);

@@ -38,6 +38,8 @@ public final class MitcConfig {
     public static final ModConfigSpec.DoubleValue T_FLASH_BASE;
     public static final ModConfigSpec.DoubleValue T_NORMAL;
     public static final ModConfigSpec.DoubleValue R_APPROACH;
+    public static final ModConfigSpec.DoubleValue T_COLD_FLOOR;
+    public static final ModConfigSpec.IntValue T_COLD_DESCENT_DAYS;
 
     // ---- 气候层（mitc × Advanced Weather × ColdSweat）----
     public static final ModConfigSpec.BooleanValue CLIMATE_ENABLED;
@@ -111,6 +113,10 @@ public final class MitcConfig {
         T_NORMAL = BUILDER.defineInRange("t_normal", 15.0, -200.0, 1000.0);
         R_APPROACH = BUILDER.comment("approach corridor distance R_approach (covers ~100 days of braking window)")
                 .defineInRange("r_approach", 53000.0, 1.0, 1.0e12);
+        T_COLD_FLOOR = BUILDER.comment("coldest environment temperature (Celsius) reached after the flash; remains until approaching the new star")
+                .defineInRange("cold_floor_c", -100.0, -273.0, 0.0);
+        T_COLD_DESCENT_DAYS = BUILDER.comment("game days after the flash during which the environment temperature descends to cold_floor_c")
+                .defineInRange("cold_descent_days", 10, 1, 100);
         BUILDER.pop();
 
         BUILDER.pop();

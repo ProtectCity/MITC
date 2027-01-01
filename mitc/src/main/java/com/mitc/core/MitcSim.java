@@ -232,22 +232,47 @@ public final class MitcSim {
         return total;
     }
 
-    /** 按设计稿 2.6 分段公式计算当前地表温度（摄氏度）。 */
+    /**
+     * 按设计 2.6 计算当前环境温度（摄氏度）。
+     *
+     * <ul>
+     *   <li>{@code day ≤ flash_day}：{@code T_base + ΔT_stage(day) − k1·move}（阶段升温 vs 外移降温竞速）。</li>
+     *   <li>氦闪后 {@link #ARRIVED}：回到 {@code T_normal}（正常状态）。</li>
+     *   <li>流浪期：从氦闪时温度在 {@code cold_descent_days}（默认 10）个游戏日内线性降到最冷底
+     *       {@code cold_floor_c}；此后保持底部，直到进入接近走廊（{@code move ≥ M_target − R_approach}）
+     *       按 {@code T_normal − k3·(M_target − move)} 回暖。</li>
+     * </ul>
+     */
     public static double temperature(MitcState s) {
         int day = s.getDay();
         double move = s.getMove();
-        if (day <= MitcConfig.FLASH_DAY.get()) {
+        int flashDay = MitcConfig.FLASH_DAY.get();
+        if (day <= flashDay) {
             return MitcConfig.T_BASE.get() + stageHeat(day) - MitcConfig.K1.get() * move;
         }
-        double target = MitcConfig.M_TARGET.get();
-        if (move >= target) {
+        if (s.getPhase() == Phase.ARRIVED) {
             return MitcConfig.T_NORMAL.get();
         }
-        double boundary = target - MitcConfig.R_APPROACH.get();
-        if (move < boundary) {
-            return MitcConfig.T_FLASH_BASE.get() - MitcConfig.K2.get() * move;
+        // 氦闪时（按当前 move 延续前式）的温度作为降温起点
+        double tFlash = MitcConfig.T_BASE.get() + stageHeat(flashDay) - MitcConfig.K1.get() * move;
+        double floor = Math.min(MitcConfig.T_COLD_FLOOR.get(), tFlash);
+        int descentDays = Math.max(1, MitcConfig.T_COLD_DESCENT_DAYS.get());
+        int elapsed = day - flashDay;
+        if (elapsed <= descentDays) {
+            double f = Math.min(1.0, Math.max(0.0, elapsed / (double) descentDays));
+            return tFlash + (floor - tFlash) * f;
         }
-        return MitcConfig.T_NORMAL.get() - MitcConfig.K3.get() * (target - move);
+        // 最冷底之后：仅接近走廊内按回暖段回升（双热源）
+        double target = MitcConfig.M_TARGET.get();
+        double warm;
+        if (move >= target) {
+            warm = MitcConfig.T_NORMAL.get();
+        } else if (move >= target - MitcConfig.R_APPROACH.get()) {
+            warm = MitcConfig.T_NORMAL.get() - MitcConfig.K3.get() * (target - move);
+        } else {
+            warm = Double.NEGATIVE_INFINITY;
+        }
+        return Math.max(floor, warm);
     }
 
     public static String fmt(double v) {
