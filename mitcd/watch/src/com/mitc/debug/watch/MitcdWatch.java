@@ -53,7 +53,7 @@ import java.util.stream.Stream;
  * </pre>
  */
 public final class MitcdWatch {
-    public static final String VERSION = "0.2.2";
+    public static final String VERSION = "0.3.0";
     private static final DateTimeFormatter TS = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss.SSS");
     private static final Charset GBK = Charset.forName("GBK");
 
@@ -747,6 +747,12 @@ public final class MitcdWatch {
         final Deque<String> tail = new ArrayDeque<>();
         final Deque<String> mitcLines = new ArrayDeque<>();
         final Set<String> crashReportsNew = new HashSet<>();
+        boolean reloadError = false;
+        String reloadErrorLine = "";
+        int reloadTraceRemaining = 0;
+        final List<String> reloadErrorTrace = new ArrayList<>();
+        boolean optionsRestored = false;
+        String optionsRestoreNote = "";
         List<String> modsAtStart = new ArrayList<>();
         Set<String> crashBefore = new HashSet<>();
 
@@ -893,6 +899,18 @@ public final class MitcdWatch {
         }
         if (line.contains("Reloading ResourceManager")) {
             s.resourceReloadCount++;
+        }
+        if (line.contains("Caught error loading resourcepacks") || line.contains("removing all selected resourcepacks")) {
+            if (!s.reloadError) {
+                s.reloadError = true;
+                s.reloadErrorLine = line.length() > 400 ? line.substring(0, 400) : line;
+            }
+            s.reloadTraceRemaining = 40;
+        } else if (s.reloadTraceRemaining > 0) {
+            if (s.reloadErrorTrace.size() < 60) {
+                s.reloadErrorTrace.add(line.length() > 400 ? line.substring(0, 400) : line);
+            }
+            s.reloadTraceRemaining--;
         }
         if (line.contains("OpenAL initialized")) {
             s.openal = true;
@@ -1242,6 +1260,13 @@ public final class MitcdWatch {
         sb.append(",\"stall_threshold_s\":").append(stallSeconds);
         sb.append(",\"log_game_dir\":").append(s.logGameDir == null ? "null" : q(s.logGameDir));
         sb.append('}');
+        // options 守卫
+        sb.append(",\"options\":{");
+        sb.append("\"reload_error\":").append(s.reloadError);
+        sb.append(",\"reload_error_line\":").append(q(s.reloadErrorLine == null ? "" : s.reloadErrorLine));
+        sb.append(",\"restored\":").append(s.optionsRestored);
+        sb.append(",\"restore_note\":").append(q(s.optionsRestoreNote == null ? "" : s.optionsRestoreNote));
+        sb.append('}');
         // markers
         sb.append(",\"markers\":{");
         sb.append("\"found_mod_files\":").append(s.modFiles);
@@ -1332,11 +1357,21 @@ public final class MitcdWatch {
         Session s = session;
         try {
             long now = System.currentTimeMillis();
+            try {
+                readNewLog(s, now);
+            } catch (Throwable ignored) {
+            }
+            try {
+                restoreOptionsIfWiped(s);
+            } catch (Throwable t) {
+                log("options restore failed: " + t);
+            }
             String status = buildStatusJson();
             String finalJson = status.substring(0, status.length() - 1)
                     + ",\"final\":true,\"finalized_at\":" + q(fmt(now))
                     + ",\"finalize_epoch_ms\":" + now
                     + ",\"complete_errors\":" + strArr(s.errorSamples)
+                    + ",\"complete_reload_error_trace\":" + strArr(s.reloadErrorTrace)
                     + ",\"complete_mitc_lines\":" + strArr(new ArrayList<>(s.mitcLines))
                     + ",\"complete_tail\":" + strArr(new ArrayList<>(s.tail))
                     + "}";
@@ -1347,6 +1382,114 @@ public final class MitcdWatch {
         } catch (Throwable t) {
             log("finalize failed: " + t);
         }
+    }
+
+    // ------------------------------------------------------------------ options guard
+
+    /**
+     * 资源重载失败时原版会把 options.txt 的 resourcePacks 清空并写回（卡 MOJANG 的直接副作用）。
+     * 这里在会话结束后检测：若本次日志出现 "Caught error loading resourcepacks" 且当前 options.txt
+     * 的玩家资源包比启动前快照少，就把 resourcePacks / incompatibleResourcePacks 两行按启动前快照手术式恢复
+     * （其余设置保持现行文件中玩家本局的改动）。
+     */
+    private static void restoreOptionsIfWiped(Session s) {
+        if (!s.reloadError) {
+            return;
+        }
+        Path hist = gameDir.resolve("mitcd").resolve("options-history");
+        Path prelaunch = hist.resolve("prelaunch.txt");
+        Path options = gameDir.resolve("options.txt");
+        if (!Files.isRegularFile(prelaunch) || !Files.isRegularFile(options)) {
+            s.optionsRestoreNote = "skip: snapshot or options missing";
+            log("options guard: " + s.optionsRestoreNote);
+            return;
+        }
+        try {
+            long snapMtime = Files.getLastModifiedTime(prelaunch).toMillis();
+            if (snapMtime < s.startMs - 600_000L || snapMtime > System.currentTimeMillis() + 60_000L) {
+                s.optionsRestoreNote = "skip: stale snapshot mtime=" + snapMtime + " sessionStart=" + s.startMs;
+                log("options guard: " + s.optionsRestoreNote);
+                return;
+            }
+            String snap = Files.readString(prelaunch, StandardCharsets.UTF_8);
+            String cur = Files.readString(options, StandardCharsets.UTF_8);
+            String snapPacks = findLineStartingWith(snap, "resourcePacks:");
+            String curPacks = findLineStartingWith(cur, "resourcePacks:");
+            if (snapPacks == null || curPacks == null) {
+                s.optionsRestoreNote = "skip: resourcePacks line not found";
+                log("options guard: " + s.optionsRestoreNote);
+                return;
+            }
+            int snapUser = countOccurrences(snapPacks, "\"file/");
+            int curUser = countOccurrences(curPacks, "\"file/");
+            if (snapUser <= curUser) {
+                s.optionsRestoreNote = "noop: user packs not lost (snapshot=" + snapUser + " current=" + curUser + ")";
+                log("options guard: " + s.optionsRestoreNote);
+                return;
+            }
+            String updated = replaceLineStartingWith(cur, "resourcePacks:", snapPacks);
+            String snapInc = findLineStartingWith(snap, "incompatibleResourcePacks:");
+            if (snapInc != null) {
+                updated = replaceLineStartingWith(updated, "incompatibleResourcePacks:", snapInc);
+            }
+            if (updated.equals(cur)) {
+                s.optionsRestoreNote = "noop: unchanged";
+                return;
+            }
+            Files.writeString(options, updated, StandardCharsets.UTF_8,
+                    StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING);
+            s.optionsRestored = true;
+            s.optionsRestoreNote = "restored user packs " + curUser + " -> " + snapUser;
+            log("options guard: " + s.optionsRestoreNote);
+            appendEvent(System.currentTimeMillis(), s, "options_restored",
+                    "{\"user_packs_before\":" + curUser + ",\"user_packs_after\":" + snapUser + "}");
+        } catch (IOException e) {
+            s.optionsRestoreNote = "error: " + e;
+            log("options guard: " + s.optionsRestoreNote);
+        }
+    }
+
+    private static String findLineStartingWith(String content, String prefix) {
+        for (String raw : content.split("\n", -1)) {
+            String line = raw.endsWith("\r") ? raw.substring(0, raw.length() - 1) : raw;
+            if (line.startsWith(prefix)) {
+                return line;
+            }
+        }
+        return null;
+    }
+
+    private static String replaceLineStartingWith(String content, String prefix, String replacement) {
+        String sep = content.contains("\r\n") ? "\r\n" : "\n";
+        String[] raw = content.split("\n", -1);
+        StringBuilder sb = new StringBuilder(content.length() + 64);
+        boolean done = false;
+        for (int i = 0; i < raw.length; i++) {
+            String chunk = raw[i];
+            boolean hadCr = chunk.endsWith("\r");
+            String body = hadCr ? chunk.substring(0, chunk.length() - 1) : chunk;
+            String eol = (i == raw.length - 1) ? "" : sep;
+            if (!done && body.startsWith(prefix)) {
+                sb.append(replacement).append(eol);
+                done = true;
+            } else {
+                sb.append(chunk).append(eol);
+            }
+        }
+        return sb.toString();
+    }
+
+    private static int countOccurrences(String s, String needle) {
+        if (s == null) {
+            return 0;
+        }
+        int n = 0;
+        int from = 0;
+        while ((from = s.indexOf(needle, from)) >= 0) {
+            n++;
+            from += needle.length();
+        }
+        return n;
     }
 
     // ------------------------------------------------------------------ util

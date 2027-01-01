@@ -60,6 +60,15 @@ cd mitc
   - `status.json`：每秒原子覆盖的完整 JSON（verdict 九态：WAITING_FOR_GAME / LAUNCHING / LOADING / STALLED / BROKEN_MOD_STATE / AT_TITLE / IN_WORLD / EXITED_AFTER_TITLE / EXITED_EARLY / EXITED_BROKEN；9 阶段首次到达时间；progress；markers；issues；game_process 的 pid/主类/-Xmx/-Xms/CPU/内存；tail、`[MITC]` 行、mods jar 名单）；
   - `events.jsonl`：会话/阶段/结论/broken 事件流；
   - `final-<sessionId>.json` / `final-latest.json`：启动结束后的完整报告（完整错误样本、完整尾日志、完整 MITC 行）。
+### options.txt 守卫（防「卡 MOJANG → 资源包被清空」）
+
+原版在资源重载失败时会执行 `clearResourcePacksOnError`：把 `options.txt` 的 `resourcePacks` 全部清空并写回，若重试仍失败就停在 MOJANG 界面——所以每次卡 MOJANG 都会丢一次资源包选择。mitcd 0.3.0 起自带守卫：
+
+- 游戏侧 `OptionsGuard`：模组构造阶段（早于 MC 读取 options.txt）把 `options.txt` 快照到 `<gameDir>/mitcd/options-history/`（`prelaunch.txt` 最新一份 + `snap-<时间>.txt` 历史最多 20 份，内容变化才追加），日志输出 `[mitcd] options snapshot: user_packs=… total_packs=…`；
+- watcher 侧：会话日志出现 `Caught error loading resourcepacks` / `removing all selected resourcepacks` 且当前 `options.txt` 的玩家资源包（`file/…`）比启动前快照少时，在会话结束后**只恢复 `resourcePacks` 与 `incompatibleResourcePacks` 两行**（其余设置保留本局改动），并记 `options_restored` 事件；`status.json` / `final-*.json` 的 `options` 段给出 `reload_error`（含原文行）、`restored`、`restore_note`，`final` 另有 `complete_reload_error_trace`（重载失败栈，便于定位肇事模组/资源包）；
+- 手动兜底：`tools/restore_options.py --list` 查看快照、`--restore [快照]` 恢复（默认自动选玩家资源包最多的最新快照，并先备份当前文件）；
+- 现有归档：`K:/MITC/options-backup/`（清空前 1915 版、恢复后 1920 版）。
+
 - 极端情况下（游戏在 mods 扫描阶段就挂死、任何模组都未构造）watcher 不会被拉起，此时可手动运行独立监视：
   `java -cp mods/mitc_debug-<ver>.jar com.mitc.debug.watch.MitcdWatch --gameDir <实例目录>`（参数：`--interval-ms 1000`、`--stall-seconds 60`、`--duration-seconds 0`、`--once`、`--no-process-check`）。
 
