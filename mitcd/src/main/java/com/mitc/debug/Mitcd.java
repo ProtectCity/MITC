@@ -24,6 +24,7 @@ public class Mitcd {
 
     public Mitcd(IEventBus modEventBus, ModContainer modContainer) {
         MitcdEvents.register();
+        MitcdWatchLauncher.ensureRunning();
         LOGGER.info("[mitcd] loaded (modid={}, short={})", MODID, SHORT);
     }
 }

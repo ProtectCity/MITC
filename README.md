@@ -49,17 +49,19 @@ cd mitc
 
 自动写入：服务器启动写 `boot.json` + `latest.json`；每跨结算日追加 `days.jsonl` 并刷新 `latest.json`；每 100 tick 记录一条内存样本（环形 720 条），随快照的 `history` 段输出。
 
-### 加载期监视进程 mitcd-watch（独立于 MC 的 java 进程，参考 Crash Assistant）
+### 加载期监视进程 mitcd-watch（内嵌在模组中，参考 Crash Assistant 的伴生进程）
 
-游戏加载阶段 mitcd 模组尚未加载，因此另提供一个独立 java 进程 `mitcd_watch-0.2.0.jar`（纯 JDK，无 MC 依赖）：
+游戏加载阶段 mitc_debug 模组本身可能还没开始构造，因此 watcher 作为**独立 java 进程**运行，但不再需要单独的脚本/部署目录：
 
-- 常驻运行，自动发现 `--gameDir` 匹配的 Minecraft 进程（Windows 下用系统 CIM 查询命令行，作为 ProcessHandle 的回退），增量解析 `logs/latest.log`，并参考 `logs/debug.log` 更新时间判断进展；
-- 输出到 `<gameDir>/mitcd/launch/`：
-  - `status.json`：实时完整状态（每 1 秒原子覆盖）——verdict（WAITING_FOR_GAME / LAUNCHING / LOADING / STALLED / BROKEN_MOD_STATE / AT_TITLE / IN_WORLD / EXITED_*）、阶段表（9 阶段首次到达时间）、日志进度与卡顿秒数、标记计数（Found mod file / Mod List 条数 / 声音 / 标题等）、异常信号（Failed to create mod instance、ExceptionInInitializerError、ModLoadingException、Cowardly refusing 计数、ERROR 样本、新增 crash-reports）、进程信息（pid、主类、-Xmx/-Xms、CPU、内存）、最近日志尾部、`[MITC]` 行、mods jar 列表等；
+- watcher 源码（`mitcd/watch/src/com/mitc/debug/watch/MitcdWatch.java`）通过 `sourceSets.main.java.srcDir 'watch/src'` 一起打进 `mitc_debug` 模组 jar；
+- `mitc_debug` 模组构造时（`MitcdWatchLauncher`）用 `javaw -cp mods/mitc_debug-<ver>.jar com.mitc.debug.watch.MitcdWatch --gameDir <gameDir>` 拉起伴生进程（`-Xmx128m`、无窗口、输出丢弃；自带 `watch.lock` 单实例锁；游戏退出后写完整报告并 30 秒后自行结束）；
+- 伴生进程启动即从头解析 `logs/latest.log`，把模组加载之前已发生的阶段（ModLauncher/扫描模组/依赖解析/Mixin/Datafixer…）补全进会话，然后实时跟进到标题界面/进入世界/退出；进度同时参考 `logs/debug.log` 的更新时间，避免资源重载期间误报卡顿；
+- 输出目录 `<gameDir>/mitcd/launch/`：
+  - `status.json`：每秒原子覆盖的完整 JSON（verdict 九态：WAITING_FOR_GAME / LAUNCHING / LOADING / STALLED / BROKEN_MOD_STATE / AT_TITLE / IN_WORLD / EXITED_AFTER_TITLE / EXITED_EARLY / EXITED_BROKEN；9 阶段首次到达时间；progress；markers；issues；game_process 的 pid/主类/-Xmx/-Xms/CPU/内存；tail、`[MITC]` 行、mods jar 名单）；
   - `events.jsonl`：会话/阶段/结论/broken 事件流；
-  - `final-<sessionId>.json` / `final-latest.json`：一次启动结束后的完整报告（含完整错误样本、完整尾部、完整 MITC 日志行）。
-- 源码在 `mitcd/watch/src/`；`mitcd/watch/build_watch.bat` 用 JDK 21 javac/jar 构建；部署到实例的 `local/mitcd_watch/`（`start_mitcd_watch.bat` 后台常驻，`stop_mitcd_watch.bat` 按 `watch.lock` 中的 pid 停止）。
-- 手动用法：`java -jar mitcd_watch-0.2.0.jar --gameDir <实例目录> [--interval-ms 1000] [--stall-seconds 60] [--duration-seconds 0] [--once] [--no-process-check]`。
+  - `final-<sessionId>.json` / `final-latest.json`：启动结束后的完整报告（完整错误样本、完整尾日志、完整 MITC 行）。
+- 极端情况下（游戏在 mods 扫描阶段就挂死、任何模组都未构造）watcher 不会被拉起，此时可手动运行独立监视：
+  `java -cp mods/mitc_debug-<ver>.jar com.mitc.debug.watch.MitcdWatch --gameDir <实例目录>`（参数：`--interval-ms 1000`、`--stall-seconds 60`、`--duration-seconds 0`、`--once`、`--no-process-check`）。
 
 ## 说明
 

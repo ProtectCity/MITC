@@ -53,7 +53,7 @@ import java.util.stream.Stream;
  * </pre>
  */
 public final class MitcdWatch {
-    public static final String VERSION = "0.2.0";
+    public static final String VERSION = "0.2.1";
     private static final DateTimeFormatter TS = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss.SSS");
     private static final Charset GBK = Charset.forName("GBK");
 
@@ -85,6 +85,7 @@ public final class MitcdWatch {
     private static boolean once = false;
     private static boolean noProcessCheck = false;
     private static int maxTailStatus = 120;
+    private static long exitAfterExitSeconds = 0;
 
     private static Path outDir;
     private static final long startMs = System.currentTimeMillis();
@@ -151,6 +152,11 @@ public final class MitcdWatch {
                     System.out.flush();
                     break;
                 }
+                if (exitAfterExitSeconds > 0 && session != null && session.exited && session.exitMs > 0
+                        && System.currentTimeMillis() - session.exitMs >= exitAfterExitSeconds * 1000L) {
+                    log("game exited more than " + exitAfterExitSeconds + "s ago; watcher exiting");
+                    break;
+                }
                 if (durationSeconds > 0 && System.currentTimeMillis() - loopStart >= durationSeconds * 1000L) {
                     log("duration reached, exiting without killing the game");
                     break;
@@ -183,6 +189,7 @@ public final class MitcdWatch {
                 case "--stall-seconds" -> stallSeconds = Long.parseLong(next(args, ++i));
                 case "--duration-seconds" -> durationSeconds = Integer.parseInt(next(args, ++i));
                 case "--max-tail" -> maxTailStatus = Integer.parseInt(next(args, ++i));
+                case "--exit-after-exit-seconds" -> exitAfterExitSeconds = Long.parseLong(next(args, ++i));
                 case "--once" -> once = true;
                 case "--no-process-check" -> noProcessCheck = true;
                 case "--version" -> {
