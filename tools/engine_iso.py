@@ -61,7 +61,7 @@ def build(tier):
             if corner:
                 cells[(x, 1, z)] = "I"
             elif j == 0 and i == core // 2:
-                cells[(x, 1, z)] = "C"
+                cells[(x, 1, z)] = "C"  # 控制器：仍在外圈（北边中点），与 T1 同一规则
             else:
                 cells[(x, 1, z)] = "P"
     # y=2 推进器层（满 core×core）
