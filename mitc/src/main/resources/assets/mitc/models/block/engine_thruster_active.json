@@ -1,3 +1,12 @@
 {
-  "parent": "mekanism:block/sps_port"
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "particle": "mitc:block/thruster_side_active",
+    "up": "mitc:block/thruster_nozzle_active",
+    "down": "mitc:block/thruster_back",
+    "north": "mitc:block/thruster_side_active",
+    "east": "mitc:block/thruster_side_active",
+    "south": "mitc:block/thruster_side_active",
+    "west": "mitc:block/thruster_side_active"
+  }
 }
