@@ -1,0 +1,16 @@
+{
+  "thruster_ignite": {
+    "category": "block",
+    "subtitle": "subtitles.mitc.thruster_ignite",
+    "sounds": [
+      { "name": "mitc:thruster_ignite", "stream": false }
+    ]
+  },
+  "thruster_loop": {
+    "category": "block",
+    "subtitle": "subtitles.mitc.thruster_loop",
+    "sounds": [
+      { "name": "mitc:thruster_loop", "stream": false }
+    ]
+  }
+}

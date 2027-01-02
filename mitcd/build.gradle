@@ -125,7 +125,7 @@ configurations {
 
 dependencies {
     // 调试模组依赖 mitc（运行时由整合包提供；编译用 libs/mitc-<版本>.jar）
-    compileOnly files("libs/mitc-0.13.0.jar")
+    compileOnly files("libs/mitc-0.14.0.jar")
 
     // Example optional mod dependency with JEI
     // The JEI API is declared for compile time use, while the full JEI artifact is used at runtime

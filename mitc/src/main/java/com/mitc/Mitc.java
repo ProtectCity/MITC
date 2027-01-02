@@ -30,6 +30,11 @@ public class Mitc {
     /** 通用日志。 */
     public static final Logger LOGGER = LogUtils.getLogger();
 
+    /** mitc 命名空间下的资源位置（{@code mitc:<path>}）。 */
+    public static net.minecraft.resources.ResourceLocation rl(String path) {
+        return net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(MODID, path);
+    }
+
     public Mitc(IEventBus modEventBus, ModContainer modContainer) {
         modContainer.registerConfig(ModConfig.Type.COMMON, MitcConfig.SPEC);
         NeoForge.EVENT_BUS.addListener(MitcEvents::onServerTick);
@@ -38,6 +43,7 @@ public class Mitc {
         NeoForge.EVENT_BUS.addListener(MitcEvents::onPlayerLoggedIn);
         com.mitc.net.MitcNetwork.init(modEventBus);
         MitcBlocks.register(modEventBus);
+        com.mitc.engine.MitcSounds.register(modEventBus);
         if (net.neoforged.fml.ModList.get().isLoaded("computercraft")) {
             com.mitc.compat.cc.EngineCcIntegration.init(modEventBus);
         }

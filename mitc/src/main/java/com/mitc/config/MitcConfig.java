@@ -18,8 +18,8 @@ public final class MitcConfig {
     public static final ModConfigSpec.DoubleValue B;
 
     // ---- 发动机四档 ----
-    public static final ModConfigSpec.DoubleValue[] TIER_STABLE = new ModConfigSpec.DoubleValue[4];
-    public static final ModConfigSpec.DoubleValue[] TIER_DRIVE = new ModConfigSpec.DoubleValue[4];
+    public static final ModConfigSpec.DoubleValue[] TIER_STABLE = new ModConfigSpec.DoubleValue[5];
+    public static final ModConfigSpec.DoubleValue[] TIER_DRIVE = new ModConfigSpec.DoubleValue[5];
 
     // ---- 时间轴 ----
     public static final ModConfigSpec.IntValue FLASH_DAY;
@@ -86,11 +86,11 @@ public final class MitcConfig {
                 .defineInRange("b", 0.12, 0.0001, 10.0);
         BUILDER.pop();
 
-        BUILDER.comment("four engine tiers: stable = contribution to speed_stable, drive = contribution to vspeed")
+        BUILDER.comment("five engine tiers (T1-T5): stable = contribution to speed_stable, drive = contribution to vspeed; T5 is placeholder")
                 .push("engines");
-        double[] st = {6.0, 18.0, 50.0, 140.0};
-        double[] dr = {0.6, 2.4, 8.0, 28.0};
-        for (int i = 0; i < 4; i++) {
+        double[] st = {6.0, 18.0, 50.0, 140.0, 400.0};
+        double[] dr = {0.6, 2.4, 8.0, 28.0, 90.0};
+        for (int i = 0; i < 5; i++) {
             final int tier = i + 1;
             TIER_STABLE[i] = BUILDER.defineInRange("tier" + tier + "_stable", st[i], 0.0, 1.0e9);
             TIER_DRIVE[i] = BUILDER.defineInRange("tier" + tier + "_drive", dr[i], 0.0, 1.0e9);

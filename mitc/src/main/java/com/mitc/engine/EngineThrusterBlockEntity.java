@@ -63,6 +63,8 @@ public class EngineThrusterBlockEntity extends BlockEntity {
 
     private int age;
     private int lightTimer;
+    /** 推进循环轰鸣的播放节拍。 */
+    private int loopSoundTimer;
 
     public EngineThrusterBlockEntity(BlockPos pos, BlockState state) {
         super(MitcBlocks.ENGINE_THRUSTER_BE.get(), pos, state);
@@ -134,19 +136,26 @@ public class EngineThrusterBlockEntity extends BlockEntity {
         }
     }
 
-    /** 戳醒周围 7 格立方体内所有“中心候选”（单块或已成形结构的控制块）；错峰 0..9 tick 分散算力。 */
+    /**
+     * 戳醒周围 7 格立方体内的所有推进器方块（错峰 0..9 tick 分散算力）。
+     *
+     * <p>注意：不能只戳 {@code CONTROLLER=true} 的方块——5×5×5 / 7×7×7 的几何中心块往往先被
+     * 一个小结构（例如 3×3×3）占为成员（{@code CONTROLLER=false}、{@code controllerPos != null}），
+     * 但它仍是以自己为中心拼更大结构的最佳候选。所以这里所有推进器都要被唤醒，由
+     * {@link #refresh} 判断“以自己为中心能否拼出比当前归属更大的完整立方体”。</p>
+     */
     private void pokeNearbyCenters(ServerLevel sl) {
         long gameTime = sl.getGameTime();
         for (BlockPos p : cube(worldPosition, 7)) {
-            if (p.equals(worldPosition) || !sl.isLoaded(p)) {
+            if (!sl.isLoaded(p)) {
                 continue;
             }
             if (sl.getBlockEntity(p) instanceof EngineThrusterBlockEntity t) {
                 BlockState ts = t.getBlockState();
-                if (ts.getBlock() instanceof EngineThrusterBlock && ts.getValue(EngineThrusterBlock.CONTROLLER)
-                        && t.controllerPos == null) {
+                if (ts.getBlock() instanceof EngineThrusterBlock) {
                     t.updateConnectivity = true;
-                    t.attemptAfterGameTime = gameTime + Math.floorMod(p.hashCode(), 10);
+                    int delay = p.equals(worldPosition) ? 0 : Math.floorMod(p.hashCode(), 10);
+                    t.attemptAfterGameTime = gameTime + delay;
                 }
             }
         }
@@ -241,16 +250,20 @@ public class EngineThrusterBlockEntity extends BlockEntity {
         }
     }
 
-    /** 按当前所在位置重算：中心尝试（升级 / 保持 / 降级）；成员校验不一致则退回单块并尝试自成一结构。 */
+    /**
+     * 按当前所在位置重算。
+     *
+     * <ul>
+     *   <li>成员：先校验归属；合法后仍尝试“以自己为中心”拼出比当前所属结构更大的立方体
+     *       （几何中心如果是小结构成员，只有这样才能升级到 5×5×5 / 7×7×7）；</li>
+     *   <li>中心（{@code controllerPos == null}）：先尝试更大，再按当前大小保持 / 降级 / 解散。</li>
+     * </ul>
+     */
     private void refresh(ServerLevel sl, BlockPos pos, BlockState state) {
-        if (controllerPos == null) {
-            int size = state.getValue(EngineThrusterBlock.SIZE);
-            if (!chunksLoaded(sl, pos, Math.max(size, 3))) {
-                waitForChunks(sl);
-                return;
-            }
-            rebuildFromCenter(sl, pos, state);
-        } else {
+        if (!(state.getBlock() instanceof EngineThrusterBlock)) {
+            return;
+        }
+        if (controllerPos != null) {
             if (!sl.isLoaded(controllerPos)) {
                 // 中心所在区块尚未加载（跨区块多方块读档顺序）：先保持原状，稍后重试，不能误判为损坏
                 waitForChunks(sl);
@@ -258,7 +271,38 @@ public class EngineThrusterBlockEntity extends BlockEntity {
             }
             if (!memberValid(sl, state)) {
                 resetToSingle(sl, pos, state, true);
+                return;
             }
+        }
+        Direction facing = state.getValue(EngineThrusterBlock.FACING);
+        int stateSize = state.getValue(EngineThrusterBlock.SIZE);
+        boolean stateCtrl = state.getValue(EngineThrusterBlock.CONTROLLER);
+        // 自己当前归属的边长：单块 = 1
+        int ownSize;
+        if (controllerPos != null) {
+            ownSize = stateSize;
+        } else if (stateCtrl) {
+            ownSize = stateSize;
+        } else {
+            ownSize = 1; // 孤儿成员（中心已被拆、状态未改回）：按单块处理
+        }
+        // 以自己为中心拼更大的结构（7 → 5 → 3）
+        for (int size : SIZES) {
+            if (size <= ownSize) {
+                continue;
+            }
+            if (!chunksLoaded(sl, pos, size)) {
+                continue;
+            }
+            if (canFormCube(sl, pos, size, facing)) {
+                formCluster(sl, pos, size, facing);
+                lightTimer = LIGHT_INTERVAL_TICKS;
+                return;
+            }
+        }
+        if (controllerPos == null) {
+            // 自己本来就是中心（或孤儿单块）：保持 / 降级 / 解散
+            rebuildFromCenter(sl, pos, state);
         }
     }
 
@@ -411,6 +455,10 @@ public class EngineThrusterBlockEntity extends BlockEntity {
         controllerPos = null;
         lightTimer = 0;
         setChanged();
+        if (size >= 5) {
+            // 仅记录 5³/7³ 以上的大型拼装（3³ 组装/降级较频繁，避免刷屏）
+            com.mitc.Mitc.LOGGER.info("[MITC] [thruster] cluster formed: {}x{}x{} centred at {}", size, size, size, center.toShortString());
+        }
         if (oldState.getBlock() instanceof EngineThrusterBlock && oldState.getValue(EngineThrusterBlock.ACTIVE)) {
             // 结构变化：先通知客户端熄灭旧光效，下一次 light tick 再按新参数点亮
             sendLightPayload(sl, center, facing, size, false);
@@ -538,6 +586,20 @@ public class EngineThrusterBlockEntity extends BlockEntity {
         boolean activeNow = state.getValue(EngineThrusterBlock.ACTIVE);
         if (activeNow != want) {
             setClusterActive(sl, pos, size, facing, want);
+            if (want) {
+                // 启动瞬间：点火轰鸣
+                sl.playSound(null, pos, MitcSounds.THRUSTER_IGNITE.get(), net.minecraft.sounds.SoundSource.BLOCKS,
+                        4.0f, 1.0f - 0.04f * size);
+            }
+        }
+        if (want) {
+            if (++loopSoundTimer >= 80) {
+                loopSoundTimer = 0;
+                sl.playSound(null, pos, MitcSounds.THRUSTER_LOOP.get(), net.minecraft.sounds.SoundSource.BLOCKS,
+                        2.0f, 1.0f - 0.04f * size);
+            }
+        } else {
+            loopSoundTimer = 0;
         }
         if (want || activeNow != want) {
             sendLightPayload(sl, pos, facing, size, want);

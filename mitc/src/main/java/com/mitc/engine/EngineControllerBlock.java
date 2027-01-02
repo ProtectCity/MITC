@@ -26,8 +26,8 @@ import net.minecraft.world.phys.BlockHitResult;
 /**
  * 行星发动机控制器：发动机的唯一控制入口与 CC 外设载体。
  *
- * <p>发动机的物理结构由玩家自行搭建，mitc <b>不做结构校验</b>；控制器放下即登记为 T1 实例
- * （见 {@link EngineControllerBlockEntity}）。右键查看实例号、控制态与全网输出。</p>
+ * <p>发动机的物理结构由玩家自行搭建，控制器每 10 tick 按模板表校验（T1–T5，见 {@link EngineStructureCheck}
+ * 与 {@link EngineControllerBlockEntity}）；校验通过自动登记为对应等级实例。右键查看实例号、控制态与全网输出。</p>
  */
 public class EngineControllerBlock extends BaseEntityBlock {
     public static final MapCodec<EngineControllerBlock> CODEC = simpleCodec(EngineControllerBlock::new);

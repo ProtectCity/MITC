@@ -66,7 +66,7 @@ public final class EngineInstance {
 
     /** 结构完整且处于受控/冻结：计入稳定速度、驱动力与废热。 */
     public boolean isActive() {
-        return online && tier >= 1 && tier <= 4 && controlState.isOnline();
+        return online && tier >= 1 && tier <= 5 && controlState.isOnline();
     }
 
     public CompoundTag save() {

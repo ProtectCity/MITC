@@ -6,5 +6,7 @@
   "block.mitc.engine_io_port": "行星发动机输入/输出口",
   "message.mitc.flash.fail.title": "氦闪吞没了世界",
   "message.mitc.flash.fail.subtitle": "行星发动机推力不足，未能逃离太阳",
-  "block.mitc.engine_thruster": "行星发动机推进器"
+  "block.mitc.engine_thruster": "行星发动机推进器",
+  "subtitles.mitc.thruster_ignite": "推进器点火轰鸣",
+  "subtitles.mitc.thruster_loop": "推进器轰鸣"
 }

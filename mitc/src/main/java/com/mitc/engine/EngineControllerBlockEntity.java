@@ -199,7 +199,7 @@ public class EngineControllerBlockEntity extends BlockEntity {
             EngineControl.clearSession(state, inst, "structure restored");
             state.setDirty();
             broadcast(serverLevel, "§b[MITC]§r 行星发动机结构恢复完整，重新登记（实例 #" + inst.id
-                    + "，T1）；尚无控制会话，需 CC 程序握手后才计入在线");
+                    + "，T" + inst.tier + "）；尚无控制会话，需 CC 程序握手后才计入在线");
         }
     }
 
@@ -234,10 +234,11 @@ public class EngineControllerBlockEntity extends BlockEntity {
                 + worldPosition.getX() + ", " + worldPosition.getY() + ", " + worldPosition.getZ()));
         EngineInstance inst = state.findInstance(serverLevel.dimension(), worldPosition);
         if (inst == null) {
-            sp.sendSystemMessage(Component.literal(" 状态：§7未成形/未登记§r（需按 T1 结构模板（7×7×7）搭好结构，校验通过后自动登记为 T1 实例）"));
+            sp.sendSystemMessage(Component.literal(" 状态：§7未成形/未登记§r（需按 T1–T5 结构模板搭好结构：7³/9³/11³/13³/15³，校验通过后自动登记为对应等级实例）"));
             return;
         }
         StringBuilder sb = new StringBuilder(" 状态：§a已登记§r（实例 #").append(inst.id).append("，T").append(inst.tier)
+                .append("（").append(7 + 2 * (inst.tier - 1)).append("×").append(7 + 2 * (inst.tier - 1)).append("×").append(7 + 2 * (inst.tier - 1)).append("）")
                 .append("，控制态：").append(inst.controlState.label());
         if (inst.controlState == EngineControlState.FAULT && !inst.faultCode.isEmpty()) {
             sb.append("/").append(inst.faultCode);

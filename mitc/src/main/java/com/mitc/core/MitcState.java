@@ -21,7 +21,7 @@ import net.minecraft.world.level.saveddata.SavedData;
  * <p>只存数据与访问器，规则全部在 {@link MitcSim}。</p>
  */
 public class MitcState extends SavedData {
-    public static final int TIERS = 4;
+    public static final int TIERS = 5;
     public static final String DATA_NAME = "mitc_world_state";
 
     public static final SavedData.Factory<MitcState> FACTORY = new SavedData.Factory<>(MitcState::new, MitcState::load);

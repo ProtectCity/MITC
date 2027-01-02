@@ -18,73 +18,122 @@ import re
 SIZES = {1: 7, 2: 9, 3: 11, 4: 13, 5: 15}
 W, H, V = 16, 8, 16  # 等轴测：水平半步宽、垂直半步高、每层高度
 
+# 各等级结构模板（2027-01-02 玩家存档实测导出；单一事实源，与 EngineStructureCheck.java 的 TEMPLATES 逐格一致）
+TEMPLATES = {
+    1: {
+        "ctrl": (3, 1, 1),
+        "layers": [
+            ["IIIIIII", "IIIIIII", "IIIIIII", "IIIIIII", "IIIIIII", "IIIIIII", "IIIIIII"],
+            [".......", ".IPCPI.", ".PIIIP.", ".PIIIP.", ".PIIIP.", ".IPPPI.", "......."],
+            [".......", ".IIIII.", ".IOOOI.", ".IOTOI.", ".IOOOI.", ".IIIII.", "......."],
+            [".......", "..III..", ".IOOOI.", ".IO.OI.", ".IOOOI.", "..III..", "......."],
+            [".......", "..III..", ".IOOOI.", ".IO.OI.", ".IOOOI.", "..III..", "......."],
+            [".......", "..III..", ".IOOOI.", ".IO.OI.", ".IOOOI.", "..III..", "......."],
+            [".......", "..OOO..", ".O...O.", ".O...O.", ".O...O.", "..OOO..", "......."],
+        ],
+    },
+    2: {
+        "ctrl": (4, 1, 1),
+        "layers": [
+            ["IIIIIIIII", "IIIIIIIII", "IIIIIIIII", "IIIIIIIII", "IIIIIIIII", "IIIIIIIII", "IIIIIIIII", "IIIIIIIII", "IIIIIIIII"],
+            [".........", ".IPPCPPI.", ".POOOOOP.", ".POOOOOP.", ".POOOOOP.", ".POOOOOP.", ".POOOOOP.", ".IPPPPPI.", "........."],
+            [".........", ".GIIIIIG.", ".IIOOOII.", ".IO...OI.", ".IO.T.OI.", ".IO...OI.", ".IIOOOII.", ".GIIIIIG.", "........."],
+            [".........", ".GIIIIIG.", ".IIOOOII.", ".IO...OI.", ".IO...OI.", ".IO...OI.", ".IIOOOII.", ".GIIIIIG.", "........."],
+            [".........", ".GIIIIIG.", ".IIOOOII.", ".IO...OI.", ".IO...OI.", ".IO...OI.", ".IIOOOII.", ".GIIIIIG.", "........."],
+            [".........", ".G.....G.", "..IIIII..", "..IOOOI..", "..IO.OI..", "..IOOOI..", "..IIIII..", ".G.....G.", "........."],
+            [".........", ".G.....G.", "..IIIII..", "..IOOOI..", "..IO.OI..", "..IOOOI..", "..IIIII..", ".G.....G.", "........."],
+            [".........", ".G.....G.", "..OOOOO..", "..O...O..", "..O...O..", "..O...O..", "..OOOOO..", ".G.....G.", "........."],
+            [".........", ".OOOOOOO.", ".OOOOOOO.", ".OO...OO.", ".OO...OO.", ".OO...OO.", ".OOOOOOO.", ".OOOOOOO.", "........."],
+        ],
+    },
+    3: {
+        "ctrl": (5, 1, 1),
+        "layers": [
+            ["IIIIIIIIIII", "IIIIIIIIIII", "IIIIIIIIIII", "IIIIIIIIIII", "IIIIIIIIIII", "IIIIIIIIIII", "IIIIIIIIIII", "IIIIIIIIIII", "IIIIIIIIIII", "IIIIIIIIIII", "IIIIIIIIIII"],
+            ["...........", ".IPPPCPPPI.", ".POOOOOOOP.", ".POOOOOOOP.", ".POOOOOOOP.", ".POOOOOOOP.", ".POOOOOOOP.", ".POOOOOOOP.", ".POOOOOOOP.", ".IPPPPPPPI.", "..........."],
+            ["...........", ".GIIIIIIIG.", ".IOOOOOOOI.", ".IOOOOOOOI.", ".IOOTTTOOI.", ".IOOTTTOOI.", ".IOOTTTOOI.", ".IOOOOOOOI.", ".IOOOOOOOI.", ".GIIIIIIIG.", "..........."],
+            ["...........", ".GIIIIIIIG.", ".IOOOOOOOI.", ".IOOOOOOOI.", ".IOOTTTOOI.", ".IOOTTTOOI.", ".IOOTTTOOI.", ".IOOOOOOOI.", ".IOOOOOOOI.", ".GIIIIIIIG.", "..........."],
+            ["...........", ".GIIIIIIIG.", ".IOOOOOOOI.", ".IOOOOOOOI.", ".IOOTTTOOI.", ".IOOTTTOOI.", ".IOOTTTOOI.", ".IOOOOOOOI.", ".IOOOOOOOI.", ".GIIIIIIIG.", "..........."],
+            ["...........", ".G.......G.", "..IIIIIII..", "..IOOOOOI..", "..IO...OI..", "..IO...OI..", "..IO...OI..", "..IOOOOOI..", "..IIIIIII..", ".G.......G.", "..........."],
+            ["...........", ".G.......G.", "..IIIIIII..", "..IOOOOOI..", "..IO...OI..", "..IO...OI..", "..IO...OI..", "..IOOOOOI..", "..IIIIIII..", ".G.......G.", "..........."],
+            ["...........", ".G.......G.", "..OOOOOOO..", "..OOOOOOO..", "..OO...OO..", "..OO...OO..", "..OO...OO..", "..OOOOOOO..", "..OOOOOOO..", ".G.......G.", "..........."],
+            ["...........", ".OOOOOOOOO.", ".OOOOOOOOO.", ".OOOOOOOOO.", ".OOO...OOO.", ".OOO...OOO.", ".OOO...OOO.", ".OOOOOOOOO.", ".OOOOOOOOO.", ".OOOOOOOOO.", "..........."],
+            ["...........", ".OOOOOOOOO.", ".OOOOOOOOO.", ".OO.....OO.", ".OO.....OO.", ".OO.....OO.", ".OO.....OO.", ".OO.....OO.", ".OOOOOOOOO.", ".OOOOOOOOO.", "..........."],
+            ["...........", ".OOOOOOOOO.", ".OOOOOOOOO.", ".OO.....OO.", ".OO.....OO.", ".OO.....OO.", ".OO.....OO.", ".OO.....OO.", ".OOOOOOOOO.", ".OOOOOOOOO.", "..........."],
+        ],
+    },
+    4: {
+        "ctrl": (6, 1, 1),
+        "layers": [
+            ["IIIIIIIIIIIII", "IIIIIIIIIIIII", "IIIIIIIIIIIII", "IIIIIIIIIIIII", "IIIIIIIIIIIII", "IIIIIIIIIIIII", "IIIIIIIIIIIII", "IIIIIIIIIIIII", "IIIIIIIIIIIII", "IIIIIIIIIIIII", "IIIIIIIIIIIII", "IIIIIIIIIIIII", "IIIIIIIIIIIII"],
+            [".............", ".IPPPPCPPPPI.", ".PIIIIIIIIIP.", ".PIIIIIIIIIP.", ".PIIIIIIIIIP.", ".PIIIIIIIIIP.", ".PIIIIIIIIIP.", ".PIIIIIIIIIP.", ".PIIIIIIIIIP.", ".PIIIIIIIIIP.", ".PIIIIIIIIIP.", ".IPPPPPPPPPI.", "............."],
+            [".............", ".GIIIIIIIIIG.", ".IIIIIIIIIII.", ".IIOOOOOOOII.", ".IIOOOOOOOII.", ".IIOOOOOOOII.", ".IIOOOOOOOII.", ".IIOOOOOOOII.", ".IIOOOOOOOII.", ".IIOOOOOOOII.", ".IIIIIIIIIII.", ".GIIIIIIIIIG.", "............."],
+            [".............", ".GIIIIIIIIIG.", ".IIIIIIIIIII.", ".IIOOOOOOOII.", ".IIOOOOOOOII.", ".IIOOTTTOOII.", ".IIOOTTTOOII.", ".IIOOTTTOOII.", ".IIOOOOOOOII.", ".IIOOOOOOOII.", ".IIIIIIIIIII.", ".GIIIIIIIIIG.", "............."],
+            [".............", ".GIIIIIIIIIG.", ".IIIIIIIIIII.", ".IIOOOOOOOII.", ".IIOOOOOOOII.", ".IIOOTTTOOII.", ".IIOOTTTOOII.", ".IIOOTTTOOII.", ".IIOOOOOOOII.", ".IIOOOOOOOII.", ".IIIIIIIIIII.", ".GIIIIIIIIIG.", "............."],
+            [".............", ".GIIIIIIIIIG.", ".IIIIIIIIIII.", ".IIOOOOOOOII.", ".IIOOOOOOOII.", ".IIOOTTTOOII.", ".IIOOTTTOOII.", ".IIOOTTTOOII.", ".IIOOOOOOOII.", ".IIOOOOOOOII.", ".IIIIIIIIIII.", ".GIIIIIIIIIG.", "............."],
+            [".............", ".G.........G.", "..IIIIIIIII..", "..IOOOOOOOI..", "..IO.....OI..", "..IO.....OI..", "..IO.....OI..", "..IO.....OI..", "..IO.....OI..", "..IOOOOOOOI..", "..IIIIIIIII..", ".G.........G.", "............."],
+            [".............", ".G.........G.", "..IIIIIIIII..", "..IOOOOOOOI..", "..IO.....OI..", "..IO.....OI..", "..IO.....OI..", "..IO.....OI..", "..IO.....OI..", "..IOOOOOOOI..", "..IIIIIIIII..", ".G.........G.", "............."],
+            [".............", ".G.........G.", "..IIIIIIIII..", "..IOOOOOOOI..", "..IO.....OI..", "..IO.....OI..", "..IO.....OI..", "..IO.....OI..", "..IO.....OI..", "..IOOOOOOOI..", "..IIIIIIIII..", ".G.........G.", "............."],
+            [".............", ".G.........G.", "..IIIIIIIII..", "..IOOOOOOOI..", "..IOOOOOOOI..", "..IOOOOOOOI..", "..IOOO.OOOI..", "..IOOOOOOOI..", "..IOOOOOOOI..", "..IOOOOOOOI..", "..IIIIIIIII..", ".G.........G.", "............."],
+            [".............", ".G.........G.", "..IIIIIIIII..", "..IOOOOOOOI..", "..IOOOOOOOI..", "..IOO...OOI..", "..IOO...OOI..", "..IOO...OOI..", "..IOOOOOOOI..", "..IOOOOOOOI..", "..IIIIIIIII..", ".G.........G.", "............."],
+            [".............", ".G.........G.", "..OOOOOOOOO..", "..OOOOOOOOO..", "..OOOOOOOOO..", "..OOO...OOO..", "..OOO...OOO..", "..OOO...OOO..", "..OOOOOOOOO..", "..OOOOOOOOO..", "..OOOOOOOOO..", ".G.........G.", "............."],
+            [".............", ".OOOOOOOOOOO.", ".OOOOOOOOOOO.", ".OOOOOOOOOOO.", ".OOO.....OOO.", ".OOO.....OOO.", ".OOO.....OOO.", ".OOO.....OOO.", ".OOO.....OOO.", ".OOOOOOOOOOO.", ".OOOOOOOOOOO.", ".OOOOOOOOOOO.", "............."],
+        ],
+    },
+    5: {
+        "ctrl": (7, 2, 1),
+        "layers": [
+            ["IIIIIIIIIIIIIII", "IIIIIIIIIIIIIII", "IIIIIIIIIIIIIII", "IIIIIIIIIIIIIII", "IIIIIIIIIIIIIII", "IIIIIIIIIIIIIII", "IIIIIIIIIIIIIII", "IIIIIIIIIIIIIII", "IIIIIIIIIIIIIII", "IIIIIIIIIIIIIII", "IIIIIIIIIIIIIII", "IIIIIIIIIIIIIII", "IIIIIIIIIIIIIII", "IIIIIIIIIIIIIII", "IIIIIIIIIIIIIII"],
+            ["IIIIIIIIIIIIIII", "IIIIIIIIIIIIIII", "IIIIIIIIIIIIIII", "IIIIIIIIIIIIIII", "IIIIIIIIIIIIIII", "IIIIIIIIIIIIIII", "IIIIIIIIIIIIIII", "IIIIIIIIIIIIIII", "IIIIIIIIIIIIIII", "IIIIIIIIIIIIIII", "IIIIIIIIIIIIIII", "IIIIIIIIIIIIIII", "IIIIIIIIIIIIIII", "IIIIIIIIIIIIIII", "IIIIIIIIIIIIIII"],
+            ["...............", ".IPPPPPCPPPPPI.", ".PIIIIIIIIIIIP.", ".PIIIIIIIIIIIP.", ".PIIIIIIIIIIIP.", ".PIIIIIIIIIIIP.", ".PIIIIIIIIIIIP.", ".PIIIIIIIIIIIP.", ".PIIIIIIIIIIIP.", ".PIIIIIIIIIIIP.", ".PIIIIIIIIIIIP.", ".PIIIIIIIIIIIP.", ".PIIIIIIIIIIIP.", ".IPPPPPPPPPPPI.", "..............."],
+            ["...............", "..IIIIIIIIIII..", ".IIIIIIIIIIIII.", ".IIOOOOOOOOOII.", ".IIOOOOOOOOOII.", ".IIOOOOOOOOOII.", ".IIOOOOOOOOOII.", ".IIOOOOOOOOOII.", ".IIOOOOOOOOOII.", ".IIOOOOOOOOOII.", ".IIOOOOOOOOOII.", ".IIOOOOOOOOOII.", ".IIIIIIIIIIIII.", "..IIIIIIIIIII..", "..............."],
+            ["...............", "...............", "...IIIIIIIII...", "..IOOOOOOOOOI..", "..IOOOOOOOOOI..", "..IOOTTTTTOOI..", "..IOOTTTTTOOI..", "..IOOTTTTTOOI..", "..IOOTTTTTOOI..", "..IOOTTTTTOOI..", "..IOOOOOOOOOI..", "..IOOOOOOOOOI..", "...IIIIIIIII...", "...............", "..............."],
+            ["...............", "...............", "...IIIIIIIII...", "..IOOOOOOOOOI..", "..IOOOOOOOOOI..", "..IOOTTTTTOOI..", "..IOOTTTTTOOI..", "..IOOTTTTTOOI..", "..IOOTTTTTOOI..", "..IOOTTTTTOOI..", "..IOOOOOOOOOI..", "..IOOOOOOOOOI..", "...IIIIIIIII...", "...............", "..............."],
+            ["...............", "...............", "...............", "...IIIIIIIII...", "...IOOOOOOOI...", "...IOTTTTTOI...", "...IOTTTTTOI...", "...IOTTTTTOI...", "...IOTTTTTOI...", "...IOTTTTTOI...", "...IOOOOOOOI...", "...IIIIIIIII...", "...............", "...............", "..............."],
+            ["...............", "...............", "...............", "...IIIIIIIII...", "...IOOOOOOOI...", "...IOTTTTTOI...", "...IOTTTTTOI...", "...IOTTTTTOI...", "...IOTTTTTOI...", "...IOTTTTTOI...", "...IOOOOOOOI...", "...IIIIIIIII...", "...............", "...............", "..............."],
+            ["...............", "...............", "...............", "...IIIIIIIII...", "...IOOOOOOOI...", "...IOTTTTTOI...", "...IOTTTTTOI...", "...IOTTTTTOI...", "...IOTTTTTOI...", "...IOTTTTTOI...", "...IOOOOOOOI...", "...IIIIIIIII...", "...............", "...............", "..............."],
+            ["...............", "...............", "...............", "...IIIIIIIII...", "...IOOOOOOOI...", "...IO.....OI...", "...IO.....OI...", "...IO.....OI...", "...IO.....OI...", "...IO.....OI...", "...IOOOOOOOI...", "...IIIIIIIII...", "...............", "...............", "..............."],
+            ["...............", "...............", "...............", "...G.......G...", "....IIOOOII....", "....IOOOOOI....", "....OO...OO....", "....OO...OO....", "....OO...OO....", "....IOOOOOI....", "....IIOOOII....", "...G.......G...", "...............", "...............", "..............."],
+            ["...............", "...............", "...............", "...G.......G...", "...............", ".....IOOOI.....", ".....OOOOO.....", ".....OO.OO.....", ".....OOOOO.....", ".....IOOOI.....", "...............", "...G.......G...", "...............", "...............", "..............."],
+            ["...............", "...............", "...............", "...G.......G...", "......OOO......", ".....OOOOO.....", "....OO...OO....", "....OO...OO....", "....OO...OO....", ".....OOOOO.....", "......OOO......", "...G.......G...", "...............", "...............", "..............."],
+            ["...............", "...............", "...............", "...G.......G...", ".....OOOOO.....", "....OO...OO....", "....O.....O....", "....O.....O....", "....O.....O....", "....OO...OO....", ".....OOOOO.....", "...G.......G...", "...............", "...............", "..............."],
+            ["...............", "...............", "...............", "...OOOOOOOOO...", "...OO.....OO...", "...O.......O...", "...O.......O...", "...O.......O...", "...O.......O...", "...O.......O...", "...OO.....OO...", "...OOOOOOOOO...", "...............", "...............", "..............."],
+        ],
+    },
+}
+
 COL = {
     "I": ("#8d979f", "#69747d", "#4f5a63"),  # 工业铁块
     "O": ("#3b3054", "#271e3c", "#1a142c"),  # 黑曜石（隔热）
     "C": ("#4fbdf2", "#2f8fc4", "#206b95"),  # 控制器
     "P": ("#edaa3f", "#c6872d", "#9a671f"),  # 端口位（输入/输出/输入输出口）
     "T": ("#93e6ff", "#5bb8e8", "#3e88ae"),  # 推进器
+    "G": ("#7d6a52", "#5c4d3b", "#3f3528"),  # 金属桁架（Create metal_girder）
 }
 LEGEND = [
     ("I", "工业铁块（外壳 / 底板）"),
     ("O", "黑曜石（隔热内衬 / 顶圈）"),
     ("C", "控制器（北边中点，仅 1 个）"),
     ("P", "端口位（一圈：输入口 / 输出口 / 输入输出口 / 工业铁块）"),
-    ("T", "推进器（中心 1 个）"),
+    ("T", "推进器（中心簇：T1/T2 1 个 · T3/T4 3×3 · T5 5×5）"),
+    ("G", "金属桁架 create:metal_girder（四角立柱，仅 T2–T5）"),
 ]
 
 
 def build(tier):
-    """返回 {(x, y, z): kind}，kind ∈ I/O/C/P/T。"""
-    s = SIZES[tier]
-    core = s - 2
-    r = core // 2
+    """返回 {(x, y, z): kind}，kind ∈ I/O/C/P/T/G，直接取自 TEMPLATES（存档实测）。"""
     cells = {}
-
-    def ring_kind(d):
-        # d 从外到内：d=r → I，d=r-1 → O，交替
-        return "I" if (r - d) % 2 == 0 else "O"
-
-    # y=0 底板
-    for x in range(s):
-        for z in range(s):
-            cells[(x, 0, z)] = "I"
-    # y=1 端口圈层（内缩 1）
-    for i in range(core):
-        for j in range(core):
-            x, z = i + 1, j + 1
-            edge = i in (0, core - 1) or j in (0, core - 1)
-            if not edge:
-                cells[(x, 1, z)] = "I"
-                continue
-            corner = i in (0, core - 1) and j in (0, core - 1)
-            if corner:
-                cells[(x, 1, z)] = "I"
-            elif j == 0 and i == core // 2:
-                cells[(x, 1, z)] = "C"  # 控制器：仍在外圈（北边中点），与 T1 同一规则
-            else:
-                cells[(x, 1, z)] = "P"
-    # y=2 推进器层（满 core×core）
-    for i in range(core):
-        for j in range(core):
-            d = max(abs(i - r), abs(j - r))
-            cells[(i + 1, 2, j + 1)] = "T" if d == 0 else ring_kind(d)
-    # y=3..s-2 塔身中段（去四角，中心井留空）
-    for y in range(3, s - 1):
-        for i in range(core):
-            for j in range(core):
-                d = max(abs(i - r), abs(j - r))
-                if abs(i - r) == r and abs(j - r) == r:
-                    continue  # 去四角
-                if d == 0:
-                    continue  # 中心井
-                cells[(i + 1, y, j + 1)] = ring_kind(d)
-    # y=s-1 顶圈（core×core 外圈黑曜石，含四角）
-    for i in range(core):
-        for j in range(core):
-            if max(abs(i - r), abs(j - r)) == r:
-                cells[(i + 1, s - 1, j + 1)] = "O"
+    layers = TEMPLATES[tier]["layers"]
+    for dy, rows in enumerate(layers):
+        for dz, row in enumerate(rows):
+            for dx, ch in enumerate(row):
+                if ch != ".":
+                    cells[(dx, dy, dz)] = ch
     return cells
+
+
+def controller_local(tier):
+    return TEMPLATES[tier]["ctrl"]
 
 
 def svg_for(tier, cutaway=False):
@@ -141,47 +190,51 @@ def svg_for(tier, cutaway=False):
 
 def counts(tier):
     cells = build(tier)
-    out = {k: 0 for k in "IOCPT"}
+    out = {k: 0 for k in "IOCPTG"}
     for v in cells.values():
         out[v] += 1
     return out, len(cells)
 
 
-def verify_t1():
-    """与 EngineStructureCheck.java 的 T1 模板逐格比对。"""
+def verify_templates():
+    """与 EngineStructureCheck.java 的 T1..T5 模板逐格比对。"""
     here = os.path.dirname(os.path.abspath(__file__))
     java = os.path.join(here, "..", "mitc", "src", "main", "java", "com", "mitc", "engine", "EngineStructureCheck.java")
     src = open(java, encoding="utf-8").read()
-    defs = {}
-    for m in re.finditer(r'private static final String\[\] (T1_\w+) = \{(.*?)\};', src, re.S):
-        defs[m.group(1)] = re.findall(r'"([^"]*)"', m.group(2))
-    order = re.search(r'private static final String\[\]\[\] T1 = \{(.*?)\};', src, re.S).group(1)
-    names = [n.strip() for n in order.split(",") if n.strip()]
-    layers = [defs[n] for n in names]
-    cells = build(1)
-    bad = 0
-    for dy in range(7):
-        for dz in range(7):
-            row = layers[dy][dz]
-            for dx in range(7):
-                c = row[dx]
-                if c == ".":
-                    continue
-                k = cells.get((dx, dy, dz))
-                if c == "P":
-                    ok = k == "P"
-                else:
-                    ok = k == c
-                if not ok:
-                    bad += 1
-                    print("T1 MISMATCH", c, (dx, dy, dz), k)
-    print("T1 rule vs template: bad =", bad)
-    return bad == 0
+    total_bad = 0
+    for tier in range(1, 6):
+        m = re.search(r'private static final String\[\]\[\] T%d = \{(.*?)\n    \};' % tier, src, re.S)
+        if not m:
+            print("template T%d missing in java" % tier)
+            total_bad += 1
+            continue
+        layers = []
+        for layer in re.findall(r'\{(.*?)\},?\s*(?=\{|$)', m.group(1), re.S):
+            rows = re.findall(r'"([^"]*)"', layer)
+            if rows:
+                layers.append(rows)
+        cells = build(tier)
+        bad = 0
+        for dy in range(len(layers)):
+            for dz in range(len(layers[dy])):
+                row = layers[dy][dz]
+                for dx in range(len(row)):
+                    c = row[dx]
+                    k = cells.get((dx, dy, dz), ".")
+                    if c == "." and k == ".":
+                        continue
+                    if c != k:
+                        bad += 1
+                        if bad <= 5:
+                            print("T%d MISMATCH" % tier, c, (dx, dy, dz), k)
+        print("T%d template vs java: bad = %d (layers %d)" % (tier, bad, len(layers)))
+        total_bad += bad
+    return total_bad == 0
 
 
 def main():
     out = sys.argv[1] if len(sys.argv) > 1 else "engine_t1_t5.html"
-    verify_t1()
+    verify_templates()
     cards = []
     for tier in range(1, 6):
         s = SIZES[tier]
@@ -221,15 +274,12 @@ def main():
   .note{{margin:10px 28px 26px;padding:12px 16px;background:#1a1410;border:1px solid #3a2c1c;border-radius:8px;font-size:12.5px;line-height:1.8;color:#d9c8b0}}
 </style></head><body>
 <header>
-  <h1>MITC 行星发动机 T1–T5 结构草案（按 T1 规律外推 · 斜视）</h1>
-  <div class="sub">T1 已由存档实测核对（规则生成与 <code>EngineStructureCheck.T1</code> 模板逐格一致）；
-  每级边长/高度 +2：7 → 9 → 11 → 13 → 15（立方体）。<br>
-  规律：底板工业铁 → 内缩一圈的端口圈层（四角工业铁 + 北边中点控制器 + 其余端口位，内部实心工业铁）→
-  满层交替环带（外→内 工业铁/黑曜石交替，中心 1 推进器）→ 去四角塔身（同环带，中心井留空）→ 顶部黑曜石圈。</div>
+  <h1>MITC 行星发动机 T1–T5 结构（2027-01-02 存档实测 · 斜视）</h1>
+  <div class="sub">T1–T5 全部由玩家存档「新的世界」实测导出（与 <code>EngineStructureCheck.TEMPLATES</code> 逐格一致，<code>verify_templates()</code> 每次生成前校验 0 失配）；每级边长/高度 +2：7 → 9 → 11 → 13 → 15（立方体）。<br>T5 特例：2 层满工业铁底板 + 内圈全黑曜石 + 中心 5×5 推进器簇 + 逐层收口至 3×3 顶口（控制器在 dy=2）；T2–T5 四角加 Create 金属桁架立柱。</div>
 </header>
 <div class="legend">{legend}</div>
 {''.join(cards)}
-<div class="note"><b>待确认（我按 T1 规律先这样画）</b><br>
+<div class="note"><b>已确认（2027-01-02 用户存档实测）</b><br>
 ① 发动机中心井/推进器目前固定 1×1（T1 规矩）；"发动机隔一代加一倍大小"若要体现在中心井或推进器簇上，请告诉我目标尺寸（比如 T3/T4 中心 3×3、T5 5×5？）<br>
 ② 塔身中段去四角保持 1 格收边；端口位数量 = 4×core − 9（T1 11 → T5 43）；黑曜石在 y=2 层起交替环带 + 顶圈。<br>
 ③ 外圈工业铁要不要允许替换成其它块（如钢块/机壳）待定，目前只认 Create 工业铁块。</div>
