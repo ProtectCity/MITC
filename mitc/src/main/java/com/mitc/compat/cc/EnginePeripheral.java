@@ -133,9 +133,6 @@ public final class EnginePeripheral implements IDynamicPeripheral, PeripheralBri
 
     private MethodResult start(MitcState state, EngineInstance inst, long now) throws LuaException {
         requireInstance(inst);
-        if (inst.exploded) {
-            throw new LuaException("engine has exploded");
-        }
         if (!inst.online) {
             throw new LuaException("engine structure is incomplete");
         }
@@ -198,9 +195,8 @@ public final class EnginePeripheral implements IDynamicPeripheral, PeripheralBri
         map.put("structure", inst.online);
         map.put("state", inst.controlState.name());
         map.put("fault", inst.faultCode);
-        map.put("exploded", inst.exploded);
-        map.put("overloaded", inst.overloaded && !inst.exploded);
-        map.put("explosion_day", inst.explosionDay);
+        map.put("offline_buffer", inst.offlineBufferTicks);
+        map.put("offline_buffer_cap", inst.offlineBufferCapTicks);
         map.put("supply", inst.supplyTarget);
         map.put("thrust", inst.thrustTarget);
         map.put("cooling", inst.coolingLevel);

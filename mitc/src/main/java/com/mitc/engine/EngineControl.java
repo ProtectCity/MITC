@@ -13,8 +13,12 @@ import net.minecraft.server.level.ServerLevel;
  * 发动机 CC 控制会话与区块卸载调度（设计 §3.4.1）。
  *
  * <p>状态机：{@code NONE →(握手) ACTIVE }，{@code ACTIVE →(区块卸载) FROZEN }，
- * {@code FROZEN →(加载后宽限期内收到心跳) ACTIVE }，{@code FROZEN →(宽限期超时) FAULT }，
+ * {@code FROZEN →(加载后宽限期内收到心跳) ACTIVE }，{@code FROZEN →(宽限期超时 / 离线缓冲耗尽) FAULT }，
  * {@code ACTIVE →(已加载时心跳超时 / 显式停机 / 外设断开) FAULT }，{@code FAULT →(重新握手) ACTIVE }。</p>
+ *
+ * <p>离线缓冲（{@code [control] offline_buffer_ticks}，默认 12000 tick = 10 游戏分钟）：
+ * 握手时按配置锁定容量并加满；受控（ACTIVE）期间每 tick 回复 1 单位；冻结（FROZEN）期间
+ * 仍计在线，但每 tick 消耗 1 单位消耗品，耗尽即 {@code FAULT(OFFLINE_BUFFER_EMPTY)} 退出在线。</p>
  *
  * <p>本类不依赖任何 CC 类型：M2 的 CC 外设只需调用 {@link #beginSession} / {@link #heartbeat} /
  * {@link #fail} 即可；{@link #tickServer} 由世界级 tick 钩子驱动，因此发动机/电脑所在区块
@@ -27,13 +31,14 @@ public final class EngineControl {
     public static final String FAULT_GRACE_EXPIRED = "GRACE_EXPIRED";
     public static final String FAULT_STRUCTURE_BROKEN = "STRUCTURE_BROKEN";
     public static final String FAULT_CONTROLLER_REMOVED = "CONTROLLER_REMOVED";
+    public static final String FAULT_OFFLINE_BUFFER_EMPTY = "OFFLINE_BUFFER_EMPTY";
 
     private EngineControl() {
     }
 
-    /** 握手：建立控制会话并立即续一次心跳。结构不完整或已爆炸时拒绝。 */
+    /** 握手：建立控制会话并立即续一次心跳，同时按配置锁定并加满离线缓冲。结构不完整时拒绝。 */
     public static boolean beginSession(MitcState state, EngineInstance inst, long gameTime, BlockPos computerPos) {
-        if (inst.exploded || !inst.online) {
+        if (!inst.online) {
             return false;
         }
         EngineControlState prev = inst.controlState;
@@ -41,6 +46,8 @@ public final class EngineControl {
         inst.lastHeartbeatGameTime = gameTime;
         inst.graceDeadlineGameTime = 0;
         inst.faultCode = "";
+        inst.offlineBufferCapTicks = Math.max(1, MitcConfig.ENGINE_OFFLINE_BUFFER_TICKS.get());
+        inst.offlineBufferTicks = inst.offlineBufferCapTicks;
         if (computerPos != null) {
             inst.computerPos = computerPos.immutable();
         }
@@ -55,7 +62,7 @@ public final class EngineControl {
      * 直接转回 ACTIVE 并清除宽限期。
      */
     public static boolean heartbeat(MitcState state, EngineInstance inst, long gameTime) {
-        if (inst.exploded || !inst.online) {
+        if (!inst.online) {
             return false;
         }
         EngineControlState prev = inst.controlState;
@@ -88,7 +95,7 @@ public final class EngineControl {
         Mitc.LOGGER.info("[MITC] [engine] instance #{} control {} -> FAULT ({})", inst.id, prev, code);
     }
 
-    /** 结束会话（结构损坏 / 控制器被拆 / 爆炸）：回到 NONE，不保留故障码。 */
+    /** 结束会话（结构损坏 / 控制器被拆）：回到 NONE，不保留故障码。 */
     public static void clearSession(MitcState state, EngineInstance inst, String logReason) {
         if (inst.controlState == EngineControlState.NONE && inst.faultCode.isEmpty()) {
             return;
@@ -117,10 +124,8 @@ public final class EngineControl {
         long lease = Math.max(1, MitcConfig.ENGINE_LEASE_TICKS.get());
         long grace = Math.max(0, MitcConfig.ENGINE_GRACE_TICKS.get());
 
+        int bufferCapCfg = Math.max(1, MitcConfig.ENGINE_OFFLINE_BUFFER_TICKS.get());
         for (EngineInstance inst : state.getInstances()) {
-            if (inst.exploded) {
-                continue;
-            }
             EngineControlState cs = inst.controlState;
             if (cs == EngineControlState.NONE || cs == EngineControlState.FAULT) {
                 continue;
@@ -138,19 +143,38 @@ public final class EngineControl {
                 if (cs != EngineControlState.FROZEN) {
                     inst.controlState = EngineControlState.FROZEN;
                     inst.graceDeadlineGameTime = 0;
+                    if (inst.offlineBufferCapTicks <= 0.0) {
+                        // 兼容旧存档实例：首次进入冻结时按当前配置补上容量（仅此一次，不重置已有进度）
+                        inst.offlineBufferCapTicks = bufferCapCfg;
+                        inst.offlineBufferTicks = bufferCapCfg;
+                    }
                     state.setDirty();
                     Mitc.LOGGER.info("[MITC] [engine] instance #{} control {} -> FROZEN (engineChunkLoaded={}, computerChunkLoaded={}); "
-                                    + "lease frozen, still counted online",
-                            inst.id, cs, engineLoaded, computerLoaded);
+                                    + "lease frozen, still counted online, offline buffer {}/{}",
+                            inst.id, cs, engineLoaded, computerLoaded, fmt(inst.offlineBufferTicks), fmt(inst.offlineBufferCapTicks));
                 } else if (inst.graceDeadlineGameTime != 0) {
                     // 宽限期内再次卸载：宽限期作废，重新加载后重新计时
                     inst.graceDeadlineGameTime = 0;
                     state.setDirty();
                 }
+                // 冻结仍计在线，但持续消耗离线缓冲内的消耗品（每 tick 1 单位），耗尽即失控离线
+                inst.offlineBufferTicks = Math.max(0.0, inst.offlineBufferTicks - 1.0);
+                state.setDirty();
+                if (inst.offlineBufferTicks <= 0.0) {
+                    fail(state, inst, FAULT_OFFLINE_BUFFER_EMPTY);
+                }
                 continue;
             }
 
             if (cs == EngineControlState.FROZEN) {
+                // 区块已恢复：重新加载期间按配置回复离线缓冲
+                if (inst.offlineBufferCapTicks <= 0.0) {
+                    inst.offlineBufferCapTicks = bufferCapCfg;
+                }
+                if (inst.offlineBufferTicks < inst.offlineBufferCapTicks) {
+                    inst.offlineBufferTicks = Math.min(inst.offlineBufferCapTicks, inst.offlineBufferTicks + 1.0);
+                    state.setDirty();
+                }
                 if (inst.graceDeadlineGameTime == 0) {
                     inst.graceDeadlineGameTime = now + grace;
                     state.setDirty();
@@ -162,7 +186,16 @@ public final class EngineControl {
                 continue;
             }
 
-            // ACTIVE 且区块已加载：CC 外设断开（电脑关机/重启/拆线）→ 立即失控；否则检查心跳租约
+            // ACTIVE 且区块已加载：离线缓冲按 1/tick 回复
+            if (inst.offlineBufferCapTicks <= 0.0) {
+                inst.offlineBufferCapTicks = bufferCapCfg;
+                inst.offlineBufferTicks = inst.offlineBufferCapTicks;
+                state.setDirty();
+            } else if (inst.offlineBufferTicks < inst.offlineBufferCapTicks) {
+                inst.offlineBufferTicks = Math.min(inst.offlineBufferCapTicks, inst.offlineBufferTicks + 1.0);
+                state.setDirty();
+            }
+            // CC 外设断开（电脑关机/重启/拆线）→ 立即失控；否则检查心跳租约
             if (inst.peripheralLinked && !inst.peripheralAttached) {
                 fail(state, inst, FAULT_PERIPHERAL_LOST);
                 continue;
@@ -171,5 +204,9 @@ public final class EngineControl {
                 fail(state, inst, FAULT_LEASE_EXPIRED);
             }
         }
+    }
+
+    private static String fmt(double v) {
+        return String.format("%.0f", v);
     }
 }

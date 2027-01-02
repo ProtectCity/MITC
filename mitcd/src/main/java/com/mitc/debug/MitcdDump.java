@@ -167,10 +167,8 @@ public final class MitcdDump {
         o.addProperty("flash_start_game_time", s.getFlashStartGameTime());
         o.addProperty("flash_elapsed_ticks",
                 s.getFlashEvent().isPlaying() ? Math.max(0L, gameTime - s.getFlashStartGameTime()) : 0L);
-        o.addProperty("overload_used", s.isOverloadUsed());
         o.addProperty("arrival_day", s.getArrivalDay());
         o.addProperty("arrival_clock_applied", s.isArrivalClockApplied());
-        o.addProperty("exploded_engines", s.getExplodedEngines());
         o.addProperty("fail_reason", s.getFailReason());
         o.addProperty("next_engine_id", reflectInt(s, "nextEngineId"));
 
@@ -179,8 +177,6 @@ public final class MitcdDump {
             JsonObject t = new JsonObject();
             t.addProperty("tier", i + 1);
             t.addProperty("ledger_engines", s.getEngine(i));
-            t.addProperty("ledger_overloaded", s.getOverloaded(i));
-            t.addProperty("ledger_explosion_day", s.getExplosionDay(i));
             ledgers.add(t);
         }
         o.add("ledgers", ledgers);
@@ -201,9 +197,7 @@ public final class MitcdDump {
         derived.addProperty("days_to_flash", flashDay - s.getDay());
         derived.addProperty("predicted_move_at_flash_minus_1",
                 s.getMove() + Math.max(0, (flashDay - 1) - s.getDay()) * s.getSpeed());
-        derived.addProperty("overload_check", MitcSim.checkOverload(s).name());
         derived.addProperty("total_engines", s.totalEngines());
-        derived.addProperty("total_overloaded", s.totalOverloaded());
         JsonObject phaseTemp = new JsonObject();
         for (int d : new int[]{s.getDay(), s.getDay() + 1, flashDay - 1, flashDay, flashDay + 1,
                 flashDay + MitcConfig.T_COLD_DESCENT_DAYS.get()}) {
@@ -265,18 +259,19 @@ public final class MitcdDump {
         long now = ow == null ? 0 : ow.getGameTime();
         long lease = MitcConfig.ENGINE_LEASE_TICKS.get();
         long grace = MitcConfig.ENGINE_GRACE_TICKS.get();
+        long offlineBuffer = MitcConfig.ENGINE_OFFLINE_BUFFER_TICKS.get();
 
         JsonObject o = new JsonObject();
         o.addProperty("count", s.getInstances().size());
         o.addProperty("game_time", now);
         o.addProperty("lease_ticks", lease);
         o.addProperty("grace_ticks", grace);
+        o.addProperty("offline_buffer_ticks", offlineBuffer);
         JsonArray arr = new JsonArray();
         int active = 0;
         int frozen = 0;
         int none = 0;
         int fault = 0;
-        int exploded = 0;
         for (EngineInstance inst : s.getInstances()) {
             JsonObject e = new JsonObject();
             e.addProperty("id", inst.id);
@@ -284,9 +279,8 @@ public final class MitcdDump {
             e.addProperty("dimension", inst.dimension.toString());
             e.add("pos", pos(inst.pos));
             e.addProperty("online", inst.online);
-            e.addProperty("overloaded", inst.overloaded);
-            e.addProperty("explosion_day", inst.explosionDay);
-            e.addProperty("exploded", inst.exploded);
+            e.addProperty("offline_buffer_ticks", inst.offlineBufferTicks);
+            e.addProperty("offline_buffer_cap_ticks", inst.offlineBufferCapTicks);
             e.addProperty("control_state", inst.controlState.name());
             e.addProperty("fault_code", inst.faultCode == null ? "" : inst.faultCode);
             e.addProperty("control_label", inst.controlLabel());
@@ -328,15 +322,11 @@ public final class MitcdDump {
             e.add("commands", cmd);
             e.addProperty("describe", inst.describe());
             arr.add(e);
-            if (inst.exploded) {
-                exploded++;
-            } else {
-                switch (inst.controlState) {
-                    case ACTIVE -> active++;
-                    case FROZEN -> frozen++;
-                    case FAULT -> fault++;
-                    case NONE -> none++;
-                }
+            switch (inst.controlState) {
+                case ACTIVE -> active++;
+                case FROZEN -> frozen++;
+                case FAULT -> fault++;
+                case NONE -> none++;
             }
         }
         o.add("list", arr);
@@ -345,7 +335,6 @@ public final class MitcdDump {
         counts.addProperty("frozen", frozen);
         counts.addProperty("none", none);
         counts.addProperty("fault", fault);
-        counts.addProperty("exploded", exploded);
         o.add("counts", counts);
         return o;
     }

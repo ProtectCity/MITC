@@ -67,7 +67,6 @@ public final class MitcCommands {
                 .then(Commands.literal("supply")
                         .then(Commands.argument("value", DoubleArgumentType.doubleArg(0.0, 1.0))
                                 .executes(ctx -> supply(ctx.getSource(), DoubleArgumentType.getDouble(ctx, "value")))))
-                .then(Commands.literal("overload").executes(ctx -> overload(ctx.getSource())))
                 .then(Commands.literal("set")
                         .then(Commands.literal("move")
                                 .then(Commands.argument("value", DoubleArgumentType.doubleArg(0.0))
@@ -108,9 +107,9 @@ public final class MitcCommands {
                 s.getMove(), MitcConfig.M_SURVIVE.get(), MitcConfig.M_TARGET.get()));
         reply(src, String.format("  speed=%.2f  vspeed=%.3f  stable(当前)=%.1f  drive(当前)=%.1f  supply=%.2f",
                 s.getSpeed(), s.getVspeed(), MitcSim.engineStable(s), MitcSim.engineDrive(s), s.getSupply()));
-        reply(src, String.format("  温度=%.2f℃  抵达日=%s  引擎总数=%d（已过载标记=%d，已爆炸=%d）",
+        reply(src, String.format("  温度=%.2f℃  抵达日=%s  引擎总数=%d",
                 MitcSim.temperature(s), s.getArrivalDay() > 0 ? String.valueOf(s.getArrivalDay()) : "-",
-                s.totalEngines(), s.totalOverloaded(), s.getExplodedEngines()));
+                s.totalEngines()));
         if (s.totalEngines() > 0) {
             StringBuilder sb = new StringBuilder("  发动机：");
             for (int i = 0; i < MitcState.TIERS; i++) {
@@ -125,12 +124,7 @@ public final class MitcCommands {
         int frozen = 0;
         int waiting = 0;
         int fault = 0;
-        int exploded = 0;
         for (EngineInstance inst : s.getInstances()) {
-            if (inst.exploded) {
-                exploded++;
-                continue;
-            }
             switch (inst.controlState) {
                 case ACTIVE -> active++;
                 case FROZEN -> frozen++;
@@ -138,17 +132,8 @@ public final class MitcCommands {
                 case NONE -> waiting++;
             }
         }
-        int instOver = 0;
-        for (EngineInstance inst : s.getInstances()) {
-            if (inst.overloaded && !inst.exploded) {
-                instOver++;
-            }
-        }
-        reply(src, String.format("  多方块实例：受控=%d 冻结=%d 待握手=%d 失控=%d 过载=%d 已爆炸=%d（/mitc engine list 查看明细）",
-                active, frozen, waiting, fault, instOver, exploded));
-        MitcSim.OverloadResult check = MitcSim.checkOverload(s);
-        reply(src, "  补救过载：" + (check == MitcSim.OverloadResult.OK ? "§a可启用§r" : "§c不可用§r（" + overloadReason(check) + "）")
-                + (s.isOverloadUsed() ? " §7[已使用]§r" : ""));
+        reply(src, String.format("  多方块实例：受控=%d 冻结=%d 待握手=%d 失控=%d（/mitc engine list 查看明细）",
+                active, frozen, waiting, fault));
         reply(src, String.format("  外推预测第 %d 日 move=%.1f",
                 MitcConfig.FLASH_DAY.get() - 1,
                 s.getMove() + Math.max(0, (MitcConfig.FLASH_DAY.get() - 1) - s.getDay()) * s.getSpeed()));
@@ -212,9 +197,6 @@ public final class MitcCommands {
         long now = src.getServer().overworld().getGameTime();
         switch (action) {
             case "begin" -> {
-                if (inst.exploded) {
-                    return reply(src, "§c[MITC]§r 实例 #" + inst.id + " 已爆炸，无法建立控制会话。");
-                }
                 if (!inst.online) {
                     return reply(src, "§c[MITC]§r 实例 #" + inst.id + " 结构不完整，无法建立控制会话。");
                 }
@@ -245,7 +227,7 @@ public final class MitcCommands {
             s.setEngine(i, 0);
         }
         s.setDirty();
-        return reply(src, "§6[MITC]§r 已清空发动机台账（过载标记保留）。");
+        return reply(src, "§6[MITC]§r 已清空发动机台账。");
     }
 
     private static int supply(CommandSourceStack src, double value) {
@@ -253,36 +235,6 @@ public final class MitcCommands {
         s.setSupply(value);
         s.setDirty();
         return reply(src, String.format("§6[MITC]§r 供料系数设为 %.2f（目标速度 = supply × stable）", value));
-    }
-
-    private static int overload(CommandSourceStack src) {
-        MitcState s = state(src);
-        MitcSim.OverloadResult result = MitcSim.tryOverload(s, src.getServer().overworld().getRandom());
-        if (result == MitcSim.OverloadResult.OK) {
-            StringBuilder sb = new StringBuilder();
-            for (int i = 0; i < MitcState.TIERS; i++) {
-                int boom = s.getExplosionDay(i);
-                if (boom > 0) {
-                    sb.append(String.format("调试台账 T%d×%d@第%d日 ", i + 1, s.getOverloaded(i), boom));
-                }
-            }
-            int instMarked = 0;
-            int minBoom = Integer.MAX_VALUE;
-            int maxBoom = 0;
-            for (EngineInstance inst : s.getInstances()) {
-                if (inst.overloaded && !inst.exploded) {
-                    instMarked++;
-                    minBoom = Math.min(minBoom, inst.explosionDay);
-                    maxBoom = Math.max(maxBoom, inst.explosionDay);
-                }
-            }
-            if (instMarked > 0) {
-                sb.append(String.format("实例×%d@第%d–%d日 ", instMarked, minBoom, maxBoom));
-            }
-            return reply(src, String.format("§6[MITC]§r 补救过载已启用：speed ×1.5 -> %.2f；打标：%s",
-                    s.getSpeed(), sb.length() == 0 ? "无（当前无在线发动机）" : sb.toString().trim()));
-        }
-        return reply(src, "§c[MITC]§r 无法启用补救过载：" + overloadReason(result));
     }
 
     private static int setValue(CommandSourceStack src, boolean move, double value) {
@@ -354,19 +306,16 @@ public final class MitcCommands {
         s.setFlashEvent(FlashEvent.IDLE);
         s.setFlashStartGameTime(0L);
         s.setFlashDecided(false);
-        s.setOverloadUsed(false);
         s.setArrivalDay(-1);
         s.setArrivalClockApplied(false);
         s.setFailReason("");
         for (int i = 0; i < MitcState.TIERS; i++) {
             s.setEngine(i, 0);
-            s.setOverloaded(i, 0);
-            s.setExplosionDay(i, 0);
         }
         s.clearInstances();
         s.setDirty();
         Mitc.LOGGER.info("[MITC] state reset by command at world day {}", worldDay);
-        return reply(src, "§6[MITC]§r 已重置状态（day 对齐当前世界日，move/speed/调试台账/实例/过载标记清零；已成形控制器会在下次扫描重新组合）。");
+        return reply(src, "§6[MITC]§r 已重置状态（day 对齐当前世界日，move/speed/调试台账/实例清零；已成形控制器会在下次扫描重新组合）。");
     }
 
     private static String phaseName(Phase phase) {
@@ -378,14 +327,4 @@ public final class MitcCommands {
         };
     }
 
-    private static String overloadReason(MitcSim.OverloadResult r) {
-        return switch (r) {
-            case OK -> "可用";
-            case WRONG_PHASE -> "不在逃逸期";
-            case ALREADY_USED -> "已使用过唯一机会";
-            case AFTER_WINDOW -> "已过第 " + MitcConfig.OVERLOAD_LAST_DAY.get() + " 日窗口";
-            case ALREADY_REACHED -> "move 已达 M_survive（硬性禁用）";
-            case PREDICTED_REACHED -> "按当前 speed 外推至第 " + (MitcConfig.FLASH_DAY.get() - 1) + " 日可达 M_survive";
-        };
-    }
 }

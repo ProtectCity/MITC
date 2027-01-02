@@ -24,9 +24,6 @@ public final class MitcConfig {
     // ---- 时间轴 ----
     public static final ModConfigSpec.IntValue FLASH_DAY;
     public static final ModConfigSpec.IntValue DEADLINE_DAY;
-    public static final ModConfigSpec.IntValue OVERLOAD_LAST_DAY;
-    public static final ModConfigSpec.IntValue EXPLOSION_FIRST_DAY;
-    public static final ModConfigSpec.IntValue EXPLOSION_MAX_DELAY;
 
     // ---- 氦闪演出（设计 2.2 / 计划 B3+B4，单位 tick）----
     public static final ModConfigSpec.IntValue FLASH_GROW_TICKS;
@@ -69,6 +66,7 @@ public final class MitcConfig {
     // ---- 控制会话（CC 程序，设计 3.4.1）----
     public static final ModConfigSpec.IntValue ENGINE_LEASE_TICKS;
     public static final ModConfigSpec.IntValue ENGINE_GRACE_TICKS;
+    public static final ModConfigSpec.IntValue ENGINE_OFFLINE_BUFFER_TICKS;
 
     // ---- 推进器（engine_thruster 多方块与推进光效）----
     public static final ModConfigSpec.DoubleValue THRUSTER_LIGHT_DISTANCE;
@@ -102,10 +100,6 @@ public final class MitcConfig {
         BUILDER.comment("timeline in game days").push("timeline");
         FLASH_DAY = BUILDER.defineInRange("flash_day", 100, 2, 1000000);
         DEADLINE_DAY = BUILDER.defineInRange("deadline_day", 5000, 2, 1000000);
-        OVERLOAD_LAST_DAY = BUILDER.defineInRange("overload_last_day", 95, 1, 1000000);
-        EXPLOSION_FIRST_DAY = BUILDER.defineInRange("explosion_first_day", 100, 2, 1000000);
-        EXPLOSION_MAX_DELAY = BUILDER.comment("overloaded engines explode on a random day in [explosion_first_day, + this delay]")
-                .defineInRange("explosion_max_delay", 3, 0, 30);
         BUILDER.pop();
 
         BUILDER.comment("helium flash show timeline in ticks (design 2.2; the server drives the stage machine, clients render the stage packets)")
@@ -147,6 +141,8 @@ public final class MitcConfig {
                 .defineInRange("heartbeat_lease_ticks", 100, 1, 72000);
         ENGINE_GRACE_TICKS = BUILDER.comment("ticks after the chunks reload during which a FROZEN engine waits for a heartbeat before going FAULT")
                 .defineInRange("reload_grace_ticks", 100, 0, 72000);
+        ENGINE_OFFLINE_BUFFER_TICKS = BUILDER.comment("offline buffer capacity in ticks of consumables: while FROZEN (engine/computer chunk unloaded) the engine stays online and burns 1 buffer unit per tick; when the buffer runs out it goes FAULT(OFFLINE_BUFFER_EMPTY) and offline. Refills while ACTIVE (1/tick) and on handshake")
+                .defineInRange("offline_buffer_ticks", 12000, 1, 1728000);
         BUILDER.pop();
 
         BUILDER.comment("climate layer: mitc planetary temperature + realistic mechanisms, fed into ColdSweat world temperature (all values in Celsius unless noted)")

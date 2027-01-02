@@ -19,18 +19,16 @@ import net.minecraft.world.phys.Vec3;
 /**
  * 行星发动机控制器方块实体。
  *
- * <p>发动机的物理结构由玩家自行搭建，本模组<b>不做任何布局校验</b>：控制器放置后即自动登记为
- * 一台 T1 实例（{@code online = true}，结构永远视为完整），随后是否计入在线只取决于 CC 控制态
- * （{@code NONE/ACTIVE/FROZEN/FAULT}，见 {@link EngineControl}）。拆掉控制器 → 实例离线并清会话；
- * 同位置重放 → 重新关联到原实例；实例爆炸后进入 {@code BROKEN}，需拆掉控制器重放才重建。</p>
+ * <p>控制器每 10 tick 按结构模板表校验（{@link EngineStructureCheck}，T1–T5 字符模板，见 0.12.1）：
+ * 校验通过才登记实例（{@code online = true}），未通过不登记 / 已登记则离线并在恢复后自动重登记。
+ * 是否计入在线还取决于 CC 控制态（{@code NONE/ACTIVE/FROZEN/FAULT}，见 {@link EngineControl}）。
+ * 拆掉控制器 → 实例离线并清会话；同位置重放 → 重新关联到原实例。</p>
  */
 public class EngineControllerBlockEntity extends BlockEntity {
     /** 未登记（刚放下，等待首个 tick 登记）。 */
     public static final int STATUS_UNREGISTERED = 0;
     /** 已登记为在线实例。 */
     public static final int STATUS_FORMED = 2;
-    /** 实例已爆炸停机，等待拆除控制器。 */
-    public static final int STATUS_BROKEN = 3;
 
     private int status = STATUS_UNREGISTERED;
     private int instanceId = -1;
@@ -135,22 +133,6 @@ public class EngineControllerBlockEntity extends BlockEntity {
         MitcState state = MitcEvents.getState(serverLevel.getServer());
         EngineInstance inst = state.findInstance(serverLevel.dimension(), worldPosition);
 
-        // 爆炸停机：只广播一次，等玩家拆掉控制器重放
-        if (inst != null && inst.exploded) {
-            if (status != STATUS_BROKEN) {
-                status = STATUS_BROKEN;
-                instanceId = inst.id;
-                setFormed(serverLevel, false);
-                state.setDirty();
-                broadcast(serverLevel, "§4[MITC]§r 行星发动机（实例 #" + inst.id + "）因过载爆炸，已停机！");
-            }
-            return;
-        }
-        if (status == STATUS_BROKEN) {
-            // 爆炸残骸已被清掉（实例被移除）→ 回到未登记，允许重新登记
-            status = STATUS_UNREGISTERED;
-        }
-
         // 结构校验（按模板表：边长 7/9/11/13/15，高度=边长；io 位可换 i/o 口或工业铁块；推进器任意合并状态均算）
         int tier = EngineStructureCheck.matchTier(serverLevel, worldPosition);
         if (tier < 0) {
@@ -227,7 +209,7 @@ public class EngineControllerBlockEntity extends BlockEntity {
 
     // ------------------------------------------------------------------ events
 
-    /** 控制器方块被拆除/替换时调用：离线实例保留（含过载标记），已爆炸实例直接销号。 */
+    /** 控制器方块被拆除/替换时调用：离线实例保留（结构恢复后自动重登记）。 */
     public void onControllerRemoved() {
         if (!(level instanceof ServerLevel serverLevel)) {
             return;
@@ -237,16 +219,12 @@ public class EngineControllerBlockEntity extends BlockEntity {
         if (inst == null) {
             return;
         }
-        if (inst.exploded) {
-            state.removeInstance(inst.id);
-        } else {
-            inst.online = false;
-            EngineControl.clearSession(state, inst, "controller removed");
-        }
+        inst.online = false;
+        EngineControl.clearSession(state, inst, "controller removed");
         state.setDirty();
     }
 
-    /** 右键提示：实例号、控制态、过载标记与当前全网输出。 */
+    /** 右键提示：实例号、控制态、离线缓冲与当前全网输出。 */
     public void sendStatus(Player player) {
         if (!(level instanceof ServerLevel serverLevel) || !(player instanceof ServerPlayer sp)) {
             return;
@@ -257,10 +235,6 @@ public class EngineControllerBlockEntity extends BlockEntity {
         EngineInstance inst = state.findInstance(serverLevel.dimension(), worldPosition);
         if (inst == null) {
             sp.sendSystemMessage(Component.literal(" 状态：§7未成形/未登记§r（需按 T1 结构模板（7×7×7）搭好结构，校验通过后自动登记为 T1 实例）"));
-            return;
-        }
-        if (inst.exploded) {
-            sp.sendSystemMessage(Component.literal(" 状态：§4已爆炸停机§r（拆掉控制器并重新放置可重建为新实例）"));
             return;
         }
         StringBuilder sb = new StringBuilder(" 状态：§a已登记§r（实例 #").append(inst.id).append("，T").append(inst.tier)
@@ -274,8 +248,8 @@ public class EngineControllerBlockEntity extends BlockEntity {
         } else if (inst.controlState == EngineControlState.FAULT) {
             sb.append(" §c[已退出在线，需重新握手]§r");
         }
-        if (inst.overloaded) {
-            sb.append(" §c过载标记：第 ").append(inst.explosionDay).append(" 日爆炸§r");
+        if (inst.offlineBufferCapTicks > 0) {
+            sb.append(String.format("；离线缓冲 %.0f/%.0f tick", inst.offlineBufferTicks, inst.offlineBufferCapTicks));
         }
         sp.sendSystemMessage(Component.literal(sb.toString()));
         if (inst.isActive()) {

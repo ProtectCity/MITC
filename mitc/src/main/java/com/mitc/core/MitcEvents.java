@@ -48,7 +48,7 @@ public final class MitcEvents {
         if (worldDay > state.getDay()) {
             int steps = Math.min(worldDay - state.getDay(), 64);
             for (int i = 0; i < steps; i++) {
-                MitcSim.settleOneDay(state, overworld.getRandom());
+                MitcSim.settleOneDay(state);
             }
             if (state.getDay() < worldDay) {
                 // 时间跳变过大（如 /time set）时直接对齐，避免单 tick 长时间结算

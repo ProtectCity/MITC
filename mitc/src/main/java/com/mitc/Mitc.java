@@ -15,7 +15,7 @@ import org.slf4j.Logger;
  * MITC 核心模组（modid: mitc）—— 整合包「核心玩法」载体。
  *
  * <p>本模组承载《MinecraftIsTooCold》（MITC）中无法用 KubeJS 实现的服务端逻辑与客户端界面
- * （游戏日结算、隐藏变量 speed/vspeed/move、温度轨、发动机台账、过载与爆炸队列等）。
+ * （游戏日结算、隐藏变量 speed/vspeed/move、温度轨、发动机实例与控制会话等）。
  * 质量提升与兼容修复类内容属于 {@code mitc_compat}（mitcc），不放在本模组。</p>
  *
  * <p>约定：凡由 KubeJS 侧新增或魔改、且需要自定义命名空间的内容，统一使用

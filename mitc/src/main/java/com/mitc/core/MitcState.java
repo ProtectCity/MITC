@@ -16,7 +16,7 @@ import net.minecraft.world.level.saveddata.SavedData;
 
 /**
  * 世界级隐藏状态（存档 {@code data/mitc_world_state.dat}）：游戏日、隐藏变量 speed/vspeed/move、
- * 发动机台账、过载标记与爆炸日、阶段与结算结果。
+ * 发动机台账、阶段与结算结果。
  *
  * <p>只存数据与访问器，规则全部在 {@link MitcSim}。</p>
  */
@@ -36,22 +36,18 @@ public class MitcState extends SavedData {
     private double supply = 1.0;
     private Phase phase = Phase.ESCAPE;
     private boolean survivedFlash;
-    private boolean overloadUsed;
     /** 氦闪演出状态机（B3）：阶段、起点 gameTime、是否已判定结果。 */
     private FlashEvent flashEvent = FlashEvent.IDLE;
     private long flashStartGameTime;
     private boolean flashDecided;
     /** 调试台账（/mitc engine add 等命令操作；正式来源是 {@link #instances}）。 */
     private final int[] engines = new int[TIERS];
-    private final int[] overloaded = new int[TIERS];
-    private final int[] explosionDay = new int[TIERS];
     /** 真实多方块发动机实例（D1/T1 起）。 */
     private final List<EngineInstance> instances = new ArrayList<>();
     private int nextEngineId = 1;
     private int arrivalDay = -1;
     /** 抵达后是否已把视觉时间切回白天（一次性）。 */
     private boolean arrivalClockApplied;
-    private int explodedEngines;
     private String failReason = "";
 
     public MitcState() {
@@ -72,21 +68,15 @@ public class MitcState extends SavedData {
         s.supply = tag.contains("supply") ? tag.getDouble("supply") : 1.0;
         s.phase = Phase.byId(tag.getInt("phase"));
         s.survivedFlash = tag.getBoolean("survived_flash");
-        s.overloadUsed = tag.getBoolean("overload_used");
         s.flashEvent = FlashEvent.byId(tag.getInt("flash_event"));
         s.flashStartGameTime = tag.getLong("flash_start_game_time");
         s.flashDecided = tag.getBoolean("flash_decided");
         int[] e = tag.getIntArray("engines");
-        int[] o = tag.getIntArray("overloaded");
-        int[] x = tag.getIntArray("explosion_day");
         for (int i = 0; i < TIERS; i++) {
             s.engines[i] = i < e.length ? e[i] : 0;
-            s.overloaded[i] = i < o.length ? o[i] : 0;
-            s.explosionDay[i] = i < x.length ? x[i] : 0;
         }
         s.arrivalDay = tag.contains("arrival_day") ? tag.getInt("arrival_day") : -1;
         s.arrivalClockApplied = tag.getBoolean("arrival_clock_applied");
-        s.explodedEngines = tag.getInt("exploded_engines");
         s.failReason = tag.getString("fail_reason");
         ListTag instList = tag.getList("instances", Tag.TAG_COMPOUND);
         for (int i = 0; i < instList.size(); i++) {
@@ -109,16 +99,12 @@ public class MitcState extends SavedData {
         tag.putDouble("supply", supply);
         tag.putInt("phase", phase.id);
         tag.putBoolean("survived_flash", survivedFlash);
-        tag.putBoolean("overload_used", overloadUsed);
         tag.putInt("flash_event", flashEvent.id);
         tag.putLong("flash_start_game_time", flashStartGameTime);
         tag.putBoolean("flash_decided", flashDecided);
         tag.putIntArray("engines", engines.clone());
-        tag.putIntArray("overloaded", overloaded.clone());
-        tag.putIntArray("explosion_day", explosionDay.clone());
         tag.putInt("arrival_day", arrivalDay);
         tag.putBoolean("arrival_clock_applied", arrivalClockApplied);
-        tag.putInt("exploded_engines", explodedEngines);
         tag.putString("fail_reason", failReason == null ? "" : failReason);
         ListTag instList = new ListTag();
         for (EngineInstance inst : instances) {
@@ -211,14 +197,6 @@ public class MitcState extends SavedData {
         this.survivedFlash = survivedFlash;
     }
 
-    public boolean isOverloadUsed() {
-        return overloadUsed;
-    }
-
-    public void setOverloadUsed(boolean overloadUsed) {
-        this.overloadUsed = overloadUsed;
-    }
-
     public FlashEvent getFlashEvent() {
         return flashEvent;
     }
@@ -251,22 +229,6 @@ public class MitcState extends SavedData {
         engines[tierIndex] = Math.max(0, count);
     }
 
-    public int getOverloaded(int tierIndex) {
-        return overloaded[tierIndex];
-    }
-
-    public void setOverloaded(int tierIndex, int count) {
-        overloaded[tierIndex] = Math.max(0, count);
-    }
-
-    public int getExplosionDay(int tierIndex) {
-        return explosionDay[tierIndex];
-    }
-
-    public void setExplosionDay(int tierIndex, int day) {
-        explosionDay[tierIndex] = Math.max(0, day);
-    }
-
     public int getArrivalDay() {
         return arrivalDay;
     }
@@ -281,14 +243,6 @@ public class MitcState extends SavedData {
 
     public void setArrivalDay(int arrivalDay) {
         this.arrivalDay = arrivalDay;
-    }
-
-    public int getExplodedEngines() {
-        return explodedEngines;
-    }
-
-    public void addExplodedEngines(int count) {
-        this.explodedEngines += Math.max(0, count);
     }
 
     public String getFailReason() {
@@ -341,24 +295,12 @@ public class MitcState extends SavedData {
         instances.clear();
     }
 
-    /** 该等级在线且未爆炸的实例数量。 */
+    /** 该等级在线（受控/冻结）的实例数量。 */
     public int countActiveInstances(int tierIndex) {
         int tier = tierIndex + 1;
         int n = 0;
         for (EngineInstance inst : instances) {
             if (inst.tier == tier && inst.isActive()) {
-                n++;
-            }
-        }
-        return n;
-    }
-
-    /** 该等级带过载标记且尚未爆炸的实例数量。 */
-    public int countOverloadedInstances(int tierIndex) {
-        int tier = tierIndex + 1;
-        int n = 0;
-        for (EngineInstance inst : instances) {
-            if (inst.tier == tier && inst.overloaded && !inst.exploded) {
                 n++;
             }
         }
@@ -379,17 +321,4 @@ public class MitcState extends SavedData {
         return n;
     }
 
-    /** 全部过载标记数：调试台账 + 未爆炸的过载实例。 */
-    public int totalOverloaded() {
-        int n = 0;
-        for (int c : overloaded) {
-            n += c;
-        }
-        for (EngineInstance inst : instances) {
-            if (inst.overloaded && !inst.exploded) {
-                n++;
-            }
-        }
-        return n;
-    }
 }

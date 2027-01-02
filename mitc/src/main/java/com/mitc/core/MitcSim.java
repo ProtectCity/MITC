@@ -3,12 +3,11 @@ package com.mitc.core;
 import com.mitc.Mitc;
 import com.mitc.config.MitcConfig;
 import com.mitc.engine.EngineInstance;
-import net.minecraft.util.RandomSource;
 
 /**
  * MITC 核心规则实现（服务端权威，全部为静态纯逻辑，存档仅通过 {@link MitcState}）。
  *
- * <p>对应设计稿 2.4 运动学、2.5 过载与爆炸、2.6 温度方程。运动学采用与原型的
+ * <p>对应设计稿 2.1 运动学、2.2 时间轴事件、2.3 温度方程。运动学采用与原型的
  * "目标速度归零"修正方程：</p>
  * <pre>
  *   target = supply * stable
@@ -20,15 +19,6 @@ import net.minecraft.util.RandomSource;
  */
 public final class MitcSim {
     private MitcSim() {
-    }
-
-    public enum OverloadResult {
-        OK,
-        WRONG_PHASE,
-        ALREADY_USED,
-        AFTER_WINDOW,
-        ALREADY_REACHED,
-        PREDICTED_REACHED
     }
 
     // ------------------------------------------------------------------ engines
@@ -74,10 +64,10 @@ public final class MitcSim {
     // ------------------------------------------------------------------ daily settlement
 
     /**
-     * 推进一个游戏日：move += speed；更新 vspeed/speed；处理氦闪、爆炸、抵达与硬截止。
+     * 推进一个游戏日：move += speed；更新 vspeed/speed；处理氦闪判定、抵达与硬截止。
      * 由 {@link MitcEvents} 在世界日增加时逐日调用。
      */
-    public static void settleOneDay(MitcState s, RandomSource random) {
+    public static void settleOneDay(MitcState s) {
         s.setDay(s.getDay() + 1);
         int day = s.getDay();
 
@@ -100,38 +90,8 @@ public final class MitcSim {
             FlashDirector.decide(s, day);
         }
 
-        // 2) 流浪期：过载机爆炸（暂以台账移除代替，后续接入 Mek 裂变堆爆炸）+ 抵达判定
+        // 2) 流浪期：抵达判定
         if (s.getPhase() == Phase.WANDER) {
-            for (int i = 0; i < MitcState.TIERS; i++) {
-                int boomDay = s.getExplosionDay(i);
-                if (boomDay > 0 && day >= boomDay) {
-                    int marked = s.getOverloaded(i);
-                    int available = s.getEngine(i);
-                    int removed = Math.min(marked, available);
-                    if (removed > 0) {
-                        s.setEngine(i, available - removed);
-                        s.addExplodedEngines(removed);
-                    }
-                    s.setOverloaded(i, 0);
-                    s.setExplosionDay(i, 0);
-                    Mitc.LOGGER.warn("[MITC] day {}: overloaded T{} engines exploded: {} unit(s) (placeholder, Mek blast hook pending)",
-                            day, i + 1, removed);
-                }
-            }
-            // 真实引擎实例：逐台爆炸（占位：只退出结算并标记 exploded，控制器检测后停机，Mek 爆炸后续接入）
-            for (EngineInstance inst : s.getInstances()) {
-                if (!inst.exploded && inst.overloaded && inst.explosionDay > 0 && day >= inst.explosionDay) {
-                    inst.exploded = true;
-                    inst.online = false;
-                    inst.controlState = com.mitc.engine.EngineControlState.NONE;
-                    inst.faultCode = "";
-                    inst.graceDeadlineGameTime = 0;
-                    s.addExplodedEngines(1);
-                    Mitc.LOGGER.warn("[MITC] day {}: overloaded T{} engine instance #{} at {} exploded (placeholder, Mek blast hook pending)",
-                            day, inst.tier, inst.id, inst.pos.toShortString());
-                }
-            }
-
             double target = MitcConfig.M_TARGET.get();
             if (s.getMove() >= target && s.getArrivalDay() < 0) {
                 s.setPhase(Phase.ARRIVED);
@@ -151,59 +111,6 @@ public final class MitcSim {
         }
 
         s.setDirty();
-    }
-
-    // ------------------------------------------------------------------ overload
-
-    /** 纯判定：不改状态，供按钮置灰/命令提示使用。 */
-    public static OverloadResult checkOverload(MitcState s) {
-        if (s.getPhase() != Phase.ESCAPE) {
-            return OverloadResult.WRONG_PHASE;
-        }
-        if (s.isOverloadUsed()) {
-            return OverloadResult.ALREADY_USED;
-        }
-        if (s.getDay() > MitcConfig.OVERLOAD_LAST_DAY.get()) {
-            return OverloadResult.AFTER_WINDOW;
-        }
-        double threshold = MitcConfig.M_SURVIVE.get();
-        if (s.getMove() >= threshold) {
-            return OverloadResult.ALREADY_REACHED;
-        }
-        double daysLeft = Math.max(0.0, (MitcConfig.FLASH_DAY.get() - 1) - s.getDay());
-        double predicted = s.getMove() + daysLeft * s.getSpeed();
-        if (predicted >= threshold) {
-            return OverloadResult.PREDICTED_REACHED;
-        }
-        return OverloadResult.OK;
-    }
-
-    /** 按下补救过载：单次，speed ×1.5，给当下在网发动机打标并分配 100..103 爆炸日。 */
-    public static OverloadResult tryOverload(MitcState s, RandomSource random) {
-        OverloadResult result = checkOverload(s);
-        if (result != OverloadResult.OK) {
-            return result;
-        }
-        s.setSpeed(s.getSpeed() * 1.5);
-        s.setOverloadUsed(true);
-        int first = MitcConfig.EXPLOSION_FIRST_DAY.get();
-        int delay = MitcConfig.EXPLOSION_MAX_DELAY.get();
-        for (int i = 0; i < MitcState.TIERS; i++) {
-            int n = s.getEngine(i);
-            s.setOverloaded(i, n);
-            s.setExplosionDay(i, n > 0 ? first + random.nextInt(delay + 1) : 0);
-        }
-        // 按下瞬间在线的真实发动机实例：逐台打标并各自排定爆炸日（新机不继承）
-        for (EngineInstance inst : s.getInstances()) {
-            if (inst.isActive() && !inst.overloaded) {
-                inst.overloaded = true;
-                inst.explosionDay = first + random.nextInt(delay + 1);
-            }
-        }
-        s.setDirty();
-        Mitc.LOGGER.warn("[MITC] day {}: emergency overload engaged, speed x1.5 -> {}, marked {} engine(s)",
-                s.getDay(), fmt(s.getSpeed()), s.totalOverloaded());
-        return OverloadResult.OK;
     }
 
     // ------------------------------------------------------------------ temperature
